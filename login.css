@@ -1,13 +1,13 @@
-.login-page { min-height: 100vh; background: radial-gradient(circle at 15% 15%, rgba(var(--gold-rgb), 0.18), transparent 36%), var(--canvas); }
-.login-shell { display: flex; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px 20px; }
+.login-page { min-height: 100vh; min-height: 100dvh; background: radial-gradient(circle at 15% 15%, rgba(var(--gold-rgb), 0.18), transparent 36%), var(--canvas); }
+.login-shell { display: flex; min-height: 100vh; min-height: 100dvh; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px 20px; }
 .login-card { display: grid; width: min(1040px, 100%); min-height: 610px; grid-template-columns: 0.94fr 1.06fr; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-md); animation: sintalaFadeUp var(--t-base) var(--ease) both; }
 .login-aside { position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 36px; background: var(--grad-login); color: var(--on-brand); }
 .brand-light { padding: 0; }
 .brand-light .brand-mark { border-color: rgba(var(--gold-rgb), 0.5); background: rgba(255, 255, 255, 0.08); }
 .brand-light .brand-copy strong { letter-spacing: 0.16em; }
-.brand-light .brand-copy small { color: var(--on-brand-muted); font-size: 11px; }
+.brand-light .brand-copy small { color: var(--on-brand-muted); font-size: var(--text-2xs); }
 .login-message { position: relative; z-index: 1; max-width: 390px; margin: auto 0; padding: 32px 0; }
-.login-message .overline { display: inline-block; color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; }
+.login-message .overline { display: inline-block; color: var(--gold); font-size: var(--text-2xs); font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; }
 .login-message h1 { margin: 14px 0 14px; color: #ffffff; font-size: clamp(32px, 4.2vw, 44px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
 .login-message h1 em { color: var(--gold); font-style: normal; }
 .login-message p { max-width: 40ch; color: var(--on-brand-soft); font-size: var(--text-sm); line-height: 1.7; }
@@ -25,7 +25,7 @@
 .password-field button:hover { background: var(--brand-soft); color: var(--brand-hover); }
 .login-form-side .btn { min-height: 44px; justify-content: space-between; margin-top: 10px; font-size: var(--text-sm); }
 .demo-credentials { width: 100%; max-width: 400px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
-.demo-credentials > strong { display: block; margin-bottom: 10px; color: var(--ink-secondary); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.demo-credentials > strong { display: block; margin-bottom: 10px; color: var(--ink-secondary); font-size: var(--text-2xs); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .demo-credentials > div { display: flex; align-items: center; gap: 10px; margin: 7px 0; }
 .demo-credentials span { width: 72px; color: var(--ink-secondary); font-size: var(--text-xs); font-weight: 600; }
 .demo-credentials code { padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-subtle); color: var(--brand); font-size: var(--text-xs); font-weight: 600; }
@@ -33,7 +33,7 @@
 .login-footnote { margin: 14px 0 0; color: var(--muted); font-size: var(--text-xs); text-align: center; }
 @media (max-width: 740px) {
   .login-shell { justify-content: flex-start; padding: 0; }
-  .login-card { min-height: 100vh; grid-template-columns: 1fr; border: 0; border-radius: 0; box-shadow: none; }
+  .login-card { min-height: 100vh; min-height: 100dvh; grid-template-columns: 1fr; border: 0; border-radius: 0; box-shadow: none; }
   .login-aside { min-height: 220px; padding: 24px; }
   .login-message { margin: 20px 0 0; padding: 0; }
   .login-message h1 { margin: 10px 0 6px; font-size: 30px; }
@@ -41,4 +41,15 @@
   .login-aside-foot { display: none; }
   .login-form-side { padding: 28px 22px 36px; }
   .login-footnote { display: none; }
+}
+@media (min-width: 741px) and (max-height: 760px) {
+  .login-shell { padding: 16px 20px 10px; }
+  .login-card { min-height: 0; }
+  .login-aside { padding: 28px 32px; }
+  .login-form-side { padding-block: 28px; }
+  .login-heading { margin-bottom: 16px; }
+  .login-form-side .field { margin-top: 12px; }
+  .login-form-side .msg { margin: 4px 0; }
+  .demo-credentials { margin-top: 16px; padding-top: 14px; }
+  .login-footnote { margin-top: 10px; }
 }
