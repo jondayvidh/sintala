@@ -39,7 +39,7 @@ function validateModel(input) {
   const studentIds = new Set();
   for (const student of candidate.students) {
     if (!student || typeof student.id !== 'string' || !student.id.trim() || studentIds.has(student.id)) {
-      throw new Error('The backup contains a missing or duplicate student ID.');
+      throw new Error('The backup contains a missing or duplicate student identifier.');
     }
     studentIds.add(student.id);
     if (student.semesters === undefined) student.semesters = [];
@@ -59,7 +59,7 @@ function validateModel(input) {
   const classIds = new Set();
   for (const classRecord of candidate.classes) {
     if (!classRecord || typeof classRecord.id !== 'string' || !classRecord.id.trim() || classIds.has(classRecord.id)) {
-      throw new Error('The backup contains a missing or duplicate class ID.');
+      throw new Error('The backup contains a missing or duplicate class identifier.');
     }
     classIds.add(classRecord.id);
     if (!Array.isArray(classRecord.assessments) || !classRecord.assessments.length || !classRecord.grades || typeof classRecord.grades !== 'object' || Array.isArray(classRecord.grades)) {
@@ -121,14 +121,14 @@ function save() {
 function reset() {
   const previous = model;
   model = validateModel(window.SintalaData.model);
-  if (!save()) { model = previous; throw new Error('The browser could not save the reset workspace. Existing data was preserved.'); }
+  if (!save()) { model = previous; throw new Error('The browser could not save the reset workspace. The existing data has been preserved.'); }
   return model;
 }
 function importJSON(parsed) {
   const candidate = validateModel(parsed);
   const previous = model;
   model = candidate;
-  if (!save()) { model = previous; throw new Error('The browser could not save this backup. The current workspace was preserved.'); }
+  if (!save()) { model = previous; throw new Error('The browser could not save this backup. The current workspace has been preserved.'); }
   return model;
 }
 window.SintalaStore = { get: () => model, save, reset, exportJSON: () => JSON.stringify(model, null, 2), importJSON };
