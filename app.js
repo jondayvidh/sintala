@@ -18,9 +18,16 @@ function safeSession(key) {
     return fallback[key] || null;
   } catch (_) { return null; }
 }
-let role = safeSession('sintalaRole') || 'student';
+let role = safeSession('sintalaRole');
+if (!role) { window.location.replace('login.html'); return; }
 if (!['student', 'teacher'].includes(role)) role = 'student';
-if (!safeSession('sintalaRole')) window.location.replace('login.html');
+window.addEventListener('pageshow', event => {
+  if (event.persisted && !safeSession('sintalaRole')) {
+    const shell = document.getElementById('appShell');
+    if (shell) shell.hidden = true;
+    window.location.replace('login.html');
+  }
+});
 const userId = safeSession('sintalaUser') || (role === 'teacher' ? 'TCH-0001' : 'STU-2023-00123');
 const ICON_PATHS = {
   'dashboard': '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
@@ -1155,4 +1162,5 @@ model.classes.forEach(c => Object.keys(c.grades).forEach(studentId => {
 persist();
 animateEntry();
 render();
+document.getElementById('appShell').hidden = false;
 })();
