@@ -1,4 +1,4 @@
-.login-page { min-height: 100vh; min-height: 100dvh; background: radial-gradient(circle at 15% 15%, rgba(var(--gold-rgb), 0.18), transparent 36%), var(--canvas); }
+.login-page { min-height: 100vh; min-height: 100dvh; background: var(--canvas); }
 .login-shell { display: flex; min-height: 100vh; min-height: 100dvh; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px 20px; }
 .login-card { display: grid; width: min(1040px, 100%); min-height: 610px; grid-template-columns: 0.94fr 1.06fr; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-md); animation: sintalaFadeUp var(--t-base) var(--ease) both; }
 .login-aside { position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 36px; background: var(--grad-login); color: var(--on-brand); }
