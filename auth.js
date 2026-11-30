@@ -20,7 +20,7 @@ form.addEventListener('submit', event => {
   try { expectedPassword = localStorage.getItem(`sintala-password-${selectedRole}`) || 'demo123'; } catch (_) {}
   if (username.value.trim().toLowerCase() !== expectedUsername || password.value !== expectedPassword) {
     message.className = 'msg error-text';
-    message.textContent = 'The username or password is incorrect. Use the demo credentials shown below.';
+    message.textContent = 'The username or password is incorrect. Use the demonstration credentials shown below.';
     password.focus();
     return;
   }
@@ -35,7 +35,7 @@ form.addEventListener('submit', event => {
     try { localStorage.setItem('sintala-fallback-session', JSON.stringify(session)); }
     catch (error) {
       message.className = 'msg error-text';
-      message.textContent = 'This browser is blocking session storage. Enable browser storage to continue.';
+      message.textContent = 'Browser storage is blocked, so a session cannot be started. Enable browser storage and try again.';
       return;
     }
   } else { try { localStorage.removeItem('sintala-fallback-session'); } catch (_) {} }
