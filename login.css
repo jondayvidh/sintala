@@ -12,7 +12,6 @@
 .login-message h1 em { color: var(--gold); font-style: normal; }
 .login-message p { max-width: 40ch; color: #e4d6da; font-size: var(--text-sm); line-height: 1.7; }
 .login-aside-foot { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; color: #dcc9cf; font-size: var(--text-xs); line-height: 1.55; }
-.star-line { color: var(--gold); font-size: 24px; line-height: 1; }
 .login-form-side { display: flex; flex-direction: column; justify-content: center; padding: clamp(28px, 5vw, 60px); }
 .login-heading { margin-bottom: 22px; max-width: 400px; }
 .login-heading h2 { margin: 6px 0; color: var(--ink); font-size: 25px; font-weight: 800; letter-spacing: -0.03em; }
