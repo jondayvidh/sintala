@@ -3,7 +3,6 @@
 .login-card { display: grid; width: min(1040px, 100%); min-height: 610px; grid-template-columns: 0.94fr 1.06fr; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-md); animation: sintalaFadeUp var(--t-base) var(--ease) both; }
 .login-aside { position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 36px; background: var(--grad-login); color: var(--on-brand); }
 .brand-light { padding: 0; }
-.brand-light .brand-mark { border-color: rgba(var(--gold-rgb), 0.5); background: rgba(255, 255, 255, 0.08); }
 .brand-light .brand-copy strong { letter-spacing: 0.16em; }
 .brand-light .brand-copy small { color: var(--on-brand-muted); font-size: var(--text-2xs); }
 .login-message { position: relative; z-index: 1; max-width: 390px; margin: auto 0; padding: 32px 0; }
