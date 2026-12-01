@@ -53,3 +53,9 @@
   .demo-credentials { margin-top: 16px; padding-top: 14px; }
   .login-footnote { margin-top: 10px; }
 }
+/* ===== Identity layer: login ===== */
+.login-page { background: var(--art-horizon) 50% 100% / min(900px, 100%) auto no-repeat, var(--grad-canvas); }
+.login-card { border-color: var(--line-strong); box-shadow: 0 18px 48px rgba(var(--shadow-rgb), 0.2); }
+.login-form-side { background: var(--art-columns) calc(100% - 20px) 20px / 92px auto no-repeat, var(--art-facade) 100% 100% / 240px auto no-repeat, linear-gradient(180deg, #fffaf1 0%, #fbeadb 100%); }
+.demo-credentials code { background: var(--ivory); color: var(--crimson); }
+@media (max-width: 740px) { .login-page { background: var(--grad-canvas); } .login-form-side { background-size: 64px auto, 160px auto, auto; } }
