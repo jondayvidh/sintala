@@ -25,7 +25,6 @@
   --art-skyline-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 56' fill='none' stroke='%237a0f1a' stroke-opacity='.55' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M6 46h108'/%3E%3Cpath d='M34 46a16 16 0 0 1 32 0' stroke='%23c8861e' stroke-opacity='.8'/%3E%3Cpath d='M40 40h20M37 43h26' stroke='%23c8861e' stroke-opacity='.8'/%3E %3Cpath d='M84 46 86 14 88 6 90 14 92 46M82 46h12'/%3E%3Cpath d='M100 46V30h12v16M100 36h12M104 30v-3h4v3'/%3E%3Cpath d='M12 46V30h6v16M20 46V30h6v16'/%3E%3C/svg%3E");
   --tex-dots-light: radial-gradient(circle, rgba(var(--gold-rgb), 0.55) 0.9px, transparent 1.3px);
   --tex-dots-faint: radial-gradient(circle, rgba(var(--gold-rgb), 0.08) 0.9px, transparent 1.3px);
-  --tex-dots-brand: radial-gradient(circle, rgba(var(--brand-rgb), 0.5) 0.9px, transparent 1.3px);
   accent-color: var(--brand);
   --font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; --text-2xs: 11px; --text-xs: 12px; --text-sm: 13px; --text-base: 14px; --text-md: 16px; --text-lg: 20px; --text-xl: 28px;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-pill: 999px; --container: 1180px; --page-pad: var(--space-5); --panel-pad: 20px; --section-gap: var(--space-5); --grid-gap: var(--space-4); --sidebar-w: 268px; --edge: max(var(--page-pad), calc((100% - var(--container)) / 2));
@@ -144,8 +143,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .app-footer { display: flex; justify-content: space-between; gap: 14px; padding: 12px var(--edge); border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: var(--text-xs); }
 /* ===== Section Headings, Hero & Stats ===== */
 .section-heading { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
-.section-heading::after { position: absolute; top: -6px; right: 0; bottom: -6px; width: min(260px, 40%); background: var(--tex-dots-brand) 0 0 / 7px 7px; opacity: 0.18; -webkit-mask-image: linear-gradient(to left, #000, transparent); mask-image: linear-gradient(to left, #000, transparent); pointer-events: none; content: ''; }
-.section-heading > * { position: relative; z-index: 1; }
 .section-heading > div { min-width: 0; }
 .section-heading h1 { margin: 4px 0 4px; color: var(--ink); font-size: clamp(24px, 2.4vw, 30px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.18; }
 .section-heading p { margin: 0; color: var(--ink-secondary); font-size: var(--text-sm); }
@@ -578,8 +575,7 @@ details[open] > summary .disclosure { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
-/* ===== SINTALA Identity Layer: sunset palette, tonal surfaces, campus art family =====
-   Art family (one stroke language, four silhouettes): obelisk, facade, columns, horizon. */
+/* ===== SINTALA Identity Layer: sunset palette and tonal surfaces ===== */
 :root {
   --oxblood: #3a0710; --burgundy: #5c0b17; --crimson: #a3141f; --cherry: #c01c2e; --ruby: #9b1129; --scarlet: #d42b2b; --vermilion: #c4472f;
   --amber: #e29a2b; --antique-gold: #c79a3a; --sunset: #f2c94c; --ivory: #fffaf0; --cream: #f8ecd6; --champagne: #f1dcb8; --blush: #f9e6dc;
@@ -593,15 +589,9 @@ details[open] > summary .disclosure { transform: rotate(180deg); }
   --grad-progress: linear-gradient(90deg, #a3141f 0%, #c4472f 60%, #e29a2b 100%);
   --grad-gold: linear-gradient(135deg, #f2c94c 0%, #e29a2b 100%);
   --grad-panel: linear-gradient(180deg, #fffaf1 0%, #fdf0e1 100%);
-  --grad-canvas: linear-gradient(180deg, #f8ecd9 0%, #f4e0cc 55%, #f1d6c4 100%);
   --grad-footer: linear-gradient(90deg, #3a0710 0%, #5c0b17 60%, #7c0f20 100%);
   --shadow-rgb: 58, 7, 16;
   --art-obelisk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23c8861e' stroke-opacity='.5' stroke-width='1.2'%3E%3Ccircle cx='60' cy='88' r='26'/%3E%3Ccircle cx='60' cy='88' r='17'/%3E%3C/g%3E%3Cg stroke='%23a3141f' stroke-opacity='.5' stroke-width='1.3'%3E%3Cpath d='M54 116 57 24 60 6 63 24 66 116Z'/%3E%3Cpath d='M57 24h6M55.5 50h9M55 76h10M48 116h24M51 110h18'/%3E%3C/g%3E%3C/svg%3E");
-  --art-facade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' fill='none' stroke-linecap='round'%3E%3Cg stroke='%23a3141f' stroke-opacity='.45' stroke-width='1.3'%3E%3Cpath d='M4 76h192M8 22h184M8 22v54M192 22v54M8 30h184'/%3E%3C/g%3E%3Cg stroke='%23c8861e' stroke-opacity='.6' stroke-width='6' stroke-dasharray='5 8'%3E%3Cpath d='M20 42h164M20 54h164M20 66h164'/%3E%3C/g%3E%3Cpath d='M70 22V8h60v14M78 8V3h44v5' stroke='%23a3141f' stroke-opacity='.4' stroke-width='1.3'/%3E%3C/svg%3E");
-  --art-columns: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 100' fill='none' stroke-linecap='round'%3E%3Cpath d='M18 56a37 37 0 0 1 74 0' stroke='%23e29a2b' stroke-opacity='.5' stroke-width='1.2'/%3E%3Cg stroke='%23a3141f' stroke-opacity='.45' stroke-width='1.3'%3E%3Cpath d='M12 92h86M10 88h90'/%3E%3Crect x='16' y='20' width='20' height='66'/%3E%3Crect x='45' y='20' width='20' height='66'/%3E%3Crect x='74' y='20' width='20' height='66'/%3E%3Cpath d='M13 20h26M42 20h26M71 20h26'/%3E%3C/g%3E%3C/svg%3E");
-  --art-horizon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 140' fill='none' stroke-linecap='round'%3E%3Cg stroke='%23c8861e' stroke-opacity='.4' stroke-width='1.3'%3E%3Cpath d='M240 112a66 66 0 0 1 132 0M254 112a52 52 0 0 1 104 0M268 112a38 38 0 0 1 76 0'/%3E%3C/g%3E%3Cg stroke='%23a3141f' stroke-opacity='.4' stroke-width='1.3'%3E%3Cpath d='M20 112h440M70 120h340M130 128h220M190 136h100'/%3E%3Cpath d='M60 112V92h14v20M80 112V82h12v30M396 112V88h16v24M416 112V98h12v14'/%3E%3C/g%3E%3C/svg%3E");
-  --tex-stipple: radial-gradient(circle, rgba(163, 20, 31, 0.5) 0.8px, transparent 1.2px);
-  --tex-grain: radial-gradient(circle, rgba(122, 15, 26, 0.07) 0.7px, transparent 1px);
 }
 .sidebar { box-shadow: inset -1px 0 0 rgba(242, 201, 76, 0.16), 6px 0 24px rgba(var(--shadow-rgb), 0.12); }
 .brand { border-bottom: 1px solid rgba(242, 201, 76, 0.2); margin-bottom: 8px; }
@@ -613,9 +603,7 @@ details[open] > summary .disclosure { transform: rotate(180deg); }
 .bell { background: var(--ivory); }
 .bell i { background: var(--scarlet); }
 .avatar, .large-avatar { background: var(--grad-gold); color: var(--burgundy); box-shadow: inset 0 0 0 1px rgba(122, 15, 26, 0.18); }
-.content { background: var(--art-horizon) right top / min(540px, 55%) auto no-repeat, var(--tex-grain) 0 0 / 5px 5px, var(--grad-canvas); }
 .app-footer { border-top: 1px solid rgba(242, 201, 76, 0.5); background: var(--grad-footer); color: var(--on-brand-muted); }
-.section-heading::after { top: -14px; bottom: -14px; width: min(220px, 36%); background: var(--art-obelisk) right center / auto 100% no-repeat; opacity: 0.9; -webkit-mask-image: none; mask-image: none; }
 .section-heading h1 { color: var(--burgundy); }
 .welcome-band { box-shadow: 0 14px 34px rgba(var(--shadow-rgb), 0.22), inset 0 0 0 1px rgba(242, 201, 76, 0.16); }
 .welcome-grade { background: rgba(58, 7, 16, 0.6); border-color: rgba(242, 201, 76, 0.28); }
@@ -625,13 +613,6 @@ details[open] > summary .disclosure { transform: rotate(180deg); }
 .btn-quiet:hover { background: var(--blush); border-color: var(--brand); }
 .btn:disabled { background: var(--disabled-bg); }
 .panel, .class-card, .subject-card, .office-hours-strip { background: var(--grad-panel); border-color: var(--line); }
-.panel, .class-card { position: relative; isolation: isolate; }
-.panel::after, .class-card::after { position: absolute; z-index: -1; right: 10px; bottom: 6px; width: 150px; height: 64px; background: no-repeat right bottom / contain; opacity: 0.55; pointer-events: none; content: none; }
-.dashboard-columns > .panel:first-child::after { content: ''; background-image: var(--art-facade); }
-.dashboard-columns > .panel:last-child::after { content: ''; background-image: var(--art-horizon); width: 190px; height: 56px; }
-.appointment-layout > .panel:first-child::after { content: ''; background-image: var(--art-columns); width: 96px; height: 88px; }
-.class-card::after { content: ''; background-image: var(--art-columns); width: 78px; height: 70px; top: 10px; bottom: auto; opacity: 0.5; }
-.class-card:nth-child(even)::after { background-image: var(--art-obelisk); width: 70px; }
 .stat-block { background: radial-gradient(circle at 100% 0%, rgba(226, 154, 43, 0.18), transparent 55%), var(--surface); }
 .stat-block:nth-child(4n+2) { background: radial-gradient(circle at 100% 0%, rgba(192, 28, 46, 0.14), transparent 55%), #fff6ee; }
 .stat-block:nth-child(4n+3) { background: radial-gradient(circle at 100% 0%, rgba(242, 201, 76, 0.26), transparent 55%), #fffaf0; }
@@ -642,12 +623,9 @@ details[open] > summary .disclosure { transform: rotate(180deg); }
 .tabs .tab.active, .filter-tabs .tab.active { border-bottom-color: var(--crimson); color: var(--crimson); }
 .class-code, .date-block, .office-hours-icon { background: linear-gradient(160deg, #fbefcf, #f4d9a3); border-color: #e2bd78; color: var(--burgundy); }
 .progress-track { background: #ecd5bd; }
-.empty-state { background: var(--tex-stipple) 0 0 / 9px 9px, linear-gradient(180deg, #fcefe2, #f8e4d4); background-blend-mode: soft-light, normal; border-color: var(--line-strong); }
+.empty-state { background: linear-gradient(180deg, #fcefe2, #f8e4d4); border-color: var(--line-strong); }
 .activity-dot { background: var(--crimson); }
 .pill.neutral { background: var(--champagne); }
 @media (max-width: 760px) {
   .topbar { background-image: linear-gradient(90deg, rgba(255, 248, 236, 0.94), rgba(249, 224, 212, 0.92)); }
-  .panel::after, .class-card::after { opacity: 0.35; width: 96px; }
-  .section-heading::after { width: 90px; opacity: 0.6; }
-  .content { background-size: 70% auto, 5px 5px, auto; }
 }
