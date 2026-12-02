@@ -4,9 +4,7 @@ const KEY = 'sintala-workspace-v1';
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const clone = value => JSON.parse(JSON.stringify(value));
 function validateModel(input) {
-  if (!input || typeof input !== 'object' || Array.isArray(input) || input.version !== 1) {
-    throw new Error('This is not a compatible SINTALA backup (version 1 is required).');
-  }
+  if (!input || typeof input !== 'object' || Array.isArray(input) || input.version !== 1) { throw new Error('This is not a compatible SINTALA backup (version 1 is required).'); }
   if (!Array.isArray(input.students) || !input.students.length || !Array.isArray(input.classes) || !input.classes.length) {
     throw new Error('The backup must contain at least one student and one class record.');
   }
@@ -38,9 +36,7 @@ function validateModel(input) {
   candidate.availability = { ...candidate.availability, days, slotMinutes };
   const studentIds = new Set();
   for (const student of candidate.students) {
-    if (!student || typeof student.id !== 'string' || !student.id.trim() || studentIds.has(student.id)) {
-      throw new Error('The backup contains a missing or duplicate student identifier.');
-    }
+    if (!student || typeof student.id !== 'string' || !student.id.trim() || studentIds.has(student.id)) { throw new Error('The backup contains a missing or duplicate student identifier.'); }
     studentIds.add(student.id);
     if (student.semesters === undefined) student.semesters = [];
     if (!Array.isArray(student.semesters)) throw new Error(`The academic history for ${student.id} is invalid.`);
@@ -58,23 +54,17 @@ function validateModel(input) {
   }
   const classIds = new Set();
   for (const classRecord of candidate.classes) {
-    if (!classRecord || typeof classRecord.id !== 'string' || !classRecord.id.trim() || classIds.has(classRecord.id)) {
-      throw new Error('The backup contains a missing or duplicate class identifier.');
-    }
+    if (!classRecord || typeof classRecord.id !== 'string' || !classRecord.id.trim() || classIds.has(classRecord.id)) { throw new Error('The backup contains a missing or duplicate class identifier.'); }
     classIds.add(classRecord.id);
     if (!Array.isArray(classRecord.assessments) || !classRecord.assessments.length || !classRecord.grades || typeof classRecord.grades !== 'object' || Array.isArray(classRecord.grades)) {
       throw new Error(`The grade structure for ${classRecord.id} is invalid.`);
     }
     for (const assessment of classRecord.assessments) {
       const weight = Number(assessment?.weight);
-      if (!assessment || typeof assessment.name !== 'string' || !Number.isFinite(weight) || weight < 0 || weight > 100) {
-        throw new Error(`The assessment structure for ${classRecord.id} is invalid.`);
-      }
+      if (!assessment || typeof assessment.name !== 'string' || !Number.isFinite(weight) || weight < 0 || weight > 100) { throw new Error(`The assessment structure for ${classRecord.id} is invalid.`); }
     }
     for (const [studentId, scores] of Object.entries(classRecord.grades)) {
-      if (!studentIds.has(studentId) || !Array.isArray(scores) || scores.length > classRecord.assessments.length) {
-        throw new Error(`The grade records for ${studentId} in ${classRecord.id} are invalid.`);
-      }
+      if (!studentIds.has(studentId) || !Array.isArray(scores) || scores.length > classRecord.assessments.length) { throw new Error(`The grade records for ${studentId} in ${classRecord.id} are invalid.`); }
       if (scores.some(score => score !== null && score !== '' && (!Number.isFinite(Number(score)) || Number(score) < 0 || Number(score) > 100))) {
         throw new Error(`The backup contains an invalid score for ${studentId} in ${classRecord.id}.`);
       }
@@ -104,9 +94,7 @@ function validateModel(input) {
       }
     }
   }
-  if (candidate.settings.classId && !classIds.has(candidate.settings.classId)) {
-    candidate.settings.classId = candidate.classes[0]?.id || '';
-  }
+  if (candidate.settings.classId && !classIds.has(candidate.settings.classId)) { candidate.settings.classId = candidate.classes[0]?.id || ''; }
   return candidate;
 }
 function load() {
@@ -114,10 +102,7 @@ function load() {
   return validateModel(window.SintalaData.model);
 }
 let model = load();
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(model)); return true; }
-  catch (error) { console.error('SINTALA local storage could not be written.', error); return false; }
-}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(model)); return true; } catch (error) { console.error('SINTALA local storage could not be written.', error); return false; } }
 function reset() {
   const previous = model;
   model = validateModel(window.SintalaData.model);
