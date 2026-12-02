@@ -1,7 +1,11 @@
 (function () {
 'use strict';
 const form = document.getElementById('loginForm');
-const role = document.getElementById('role');
+const roleInputs = Array.from(document.querySelectorAll('input[name="role"]'));
+const role = {
+  get value() { const checked = roleInputs.find(input => input.checked); return checked ? checked.value : 'student'; },
+  addEventListener: (type, listener) => roleInputs.forEach(input => input.addEventListener(type, listener))
+};
 const username = document.getElementById('username');
 const password = document.getElementById('password');
 const message = document.getElementById('loginMessage');
