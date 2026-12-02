@@ -2,7 +2,6 @@
 'use strict';
 const store = window.SintalaStore;
 const model = store.get();
-model.availability = model.availability || { teacherId: 'TCH-0001', days: [1, 2, 3, 4, 5], start: '09:00', end: '17:00', slotMinutes: 30 };
 const scale = window.SintalaData.gradingScale;
 const PROGRAM_UNITS = window.SintalaData.programUnits;
 const app = document.getElementById('content');
@@ -13,20 +12,13 @@ let toastTimer, entryTimer;
 let pendingImport = null;
 function safeSession(key) {
   try { const value = sessionStorage.getItem(key); if (value) return value; } catch (_) {}
-  try {
-    const fallback = JSON.parse(localStorage.getItem('sintala-fallback-session') || '{}');
-    return fallback[key] || null;
-  } catch (_) { return null; }
+  try { const fallback = JSON.parse(localStorage.getItem('sintala-fallback-session') || '{}'); return fallback[key] || null; } catch (_) { return null; }
 }
 let role = safeSession('sintalaRole');
 if (!role) { window.location.replace('login.html'); return; }
 if (!['student', 'teacher'].includes(role)) role = 'student';
 window.addEventListener('pageshow', event => {
-  if (event.persisted && !safeSession('sintalaRole')) {
-    const shell = document.getElementById('appShell');
-    if (shell) shell.hidden = true;
-    window.location.replace('login.html');
-  }
+  if (event.persisted && !safeSession('sintalaRole')) { const shell = document.getElementById('appShell'); if (shell) shell.hidden = true; window.location.replace('login.html'); }
 });
 const userId = safeSession('sintalaUser') || (role === 'teacher' ? 'TCH-0001' : 'STU-2023-00123');
 const ICON_PATHS = {
@@ -42,7 +34,6 @@ const ICON_PATHS = {
   'bell': '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   'profile': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   'logout': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
-  'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   'chevron-right': '<path d="m9 18 6-6-6-6"/>',
@@ -99,20 +90,9 @@ function toast(message, kind) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
 }
-function animateEntry() {
-  app.classList.add('is-entering');
-  clearTimeout(entryTimer);
-  entryTimer = setTimeout(() => app.classList.remove('is-entering'), 450);
-}
-function persist(successMessage) {
-  const ok = store.save();
-  if (successMessage) toast(successMessage, ok ? 'success' : 'warning');
-  return ok;
-}
-function addActivity(text) {
-  model.activity.unshift({ id: makeId('ACT'), text, createdAt: new Date().toISOString() });
-  model.activity = model.activity.slice(0, 60);
-}
+function animateEntry() { app.classList.add('is-entering'); clearTimeout(entryTimer); entryTimer = setTimeout(() => app.classList.remove('is-entering'), 450); }
+function persist(successMessage) { const ok = store.save(); if (successMessage) toast(successMessage, ok ? 'success' : 'warning'); return ok; }
+function addActivity(text) { model.activity.unshift({ id: makeId('ACT'), text, createdAt: new Date().toISOString() }); model.activity = model.activity.slice(0, 60); }
 function makeId(prefix) { return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`; }
 function addNotification(recipientId, title, message, category, level, related) {
   model.notifications.unshift({ id: makeId('NT'), recipientId, title, message, category, level: level || 'info', related: related || '', createdAt: new Date().toISOString(), read: false });
@@ -161,10 +141,7 @@ function standingFor(percent) {
 function statusMeta(status) {
   return ({ satisfactory: ['Satisfactory', 'success'], passed: ['Passed', 'success'], risk: ['At risk', 'warning'], failed: ['Failing', 'error'], incomplete: ['Incomplete', 'neutral'], missing: ['Missing', 'neutral'], pending: ['Pending', 'info'], confirmed: ['Confirmed', 'success'], declined: ['Declined', 'error'], completed: ['Completed', 'success'], cancelled: ['Cancelled', 'neutral'], 'in-progress': ['In progress', 'info'], planned: ['Planned', 'neutral'], remaining: ['Remaining', 'neutral'] })[status] || [status, 'neutral'];
 }
-function pill(status, extraClass) {
-  const [label, color] = statusMeta(status);
-  return `<span class="pill ${color} ${extraClass || ''}">${esc(label)}</span>`;
-}
+function pill(status, extraClass) { const [label, color] = statusMeta(status); return `<span class="pill ${color} ${extraClass || ''}">${esc(label)}</span>`; }
 function syncStudentRecord(classRecord, studentId) {
   const student = studentById(studentId);
   if (!student || studentId !== currentStudent().id) return;
@@ -208,19 +185,11 @@ function classRows(classRecord) {
     return { student, percent, grade, standing: standingFor(percent) };
   });
 }
-function averagePercent(rows) {
-  const graded = rows.filter(row => row.percent !== null);
-  return graded.length ? graded.reduce((sum, row) => sum + row.percent, 0) / graded.length : null;
-}
-function standingsByStudent(classRecord) {
-  return Object.keys(classRecord.grades).reduce((acc, id) => { acc[id] = standingFor(percentFor(classRecord, id)); return acc; }, {});
-}
+function averagePercent(rows) { const graded = rows.filter(row => row.percent !== null); return graded.length ? graded.reduce((sum, row) => sum + row.percent, 0) / graded.length : null; }
+function standingsByStudent(classRecord) { return Object.keys(classRecord.grades).reduce((acc, id) => { acc[id] = standingFor(percentFor(classRecord, id)); return acc; }, {}); }
 function myStudentSemesters() { return currentStudent().semesters || []; }
 function semesterStats(semester) {
-  const rows = (semester?.subjects || []).map(subject => {
-    const percent = percentForParts(subject.parts);
-    return { ...subject, ...gradeOfPercent(percent) };
-  });
+  const rows = (semester?.subjects || []).map(subject => { const percent = percentForParts(subject.parts); return { ...subject, ...gradeOfPercent(percent) }; });
   const completed = rows.filter(row => row.gradePoint !== undefined);
   const units = completed.reduce((sum, row) => sum + Number(row.units), 0);
   const points = completed.reduce((sum, row) => sum + Number(row.units) * Number(row.gradePoint), 0);
@@ -232,22 +201,17 @@ function cumulativeStats() {
   return { units, earned, gpa: units ? points / units : 0 };
 }
 function currentSemester() { return myStudentSemesters().find(s => s.current) || myStudentSemesters()[0]; }
-function subjectStatus(row) {
-  if (row.gradePoint === undefined) return 'incomplete';
-  if (row.gradePoint > 3) return 'failed';
-  if (row.gradePoint === 3) return 'risk';
-  return 'passed';
-}
+function subjectStatus(row) { if (row.gradePoint === undefined) return 'incomplete'; if (row.gradePoint > 3) return 'failed'; if (row.gradePoint === 3) return 'risk'; return 'passed'; }
 function upcomingAppointments() {
   return myAppointments().filter(a => ['pending', 'confirmed'].includes(a.status) && isFutureDateTime(a.date, a.time)).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
 }
 function availabilityText() {
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const hours = model.availability || { days: [1, 2, 3, 4, 5], start: '09:00', end: '17:00' };
+  const hours = model.availability;
   return `${hours.days.map(day => days[day]).join(', ')} · ${hours.start}–${hours.end}`;
 }
 function checkSlot(date, time, teacherId, excludeId) {
-  const availability = model.availability || { days: [1, 2, 3, 4, 5], start: '09:00', end: '17:00', slotMinutes: 30 };
+  const availability = model.availability;
   const dateValue = new Date(`${date}T00:00:00`);
   if (!date || Number.isNaN(dateValue.getTime())) throw new Error('Choose a valid appointment date.');
   const day = dateValue.getDay();
@@ -267,20 +231,26 @@ function checkSlot(date, time, teacherId, excludeId) {
 }
 function appointmentStatusActions(appointment) {
   const proposal = appointment.proposedSchedule;
+  const button = (cls, action, attr, label) => `<button type="button" class="${cls}" data-action="${action}" data-id="${appointment.id}" ${attr}>${label}</button>`;
+  const primary = (action, attr, label) => button('btn btn-small', action, attr, label);
+  const item = (action, attr, label, danger) => button(`menu-item${danger ? ' danger' : ''}`, action, attr, label);
+  const status = value => `data-status="${value}"`;
+  const reply = value => `data-response="${value}"`;
+  let main = '';
+  const more = [];
   if (appointment.status === 'confirmed' && proposal?.status === 'pending') {
-    if (proposal.initiatedBy === role) return `<button class="btn btn-small btn-quiet" data-action="reschedule-response" data-id="${appointment.id}" data-response="withdraw">Withdraw proposed schedule</button>`;
-    return `<button class="btn btn-small" data-action="reschedule-response" data-id="${appointment.id}" data-response="accept">Accept proposed schedule</button><button class="btn btn-small btn-quiet" data-action="reschedule-response" data-id="${appointment.id}" data-response="decline">Decline proposed schedule</button>`;
+    if (proposal.initiatedBy === role) more.push(item('reschedule-response', reply('withdraw'), 'Withdraw proposed schedule'));
+    else { main = primary('reschedule-response', reply('accept'), 'Accept proposed schedule'); more.push(item('reschedule-response', reply('decline'), 'Decline proposed schedule', true)); }
+  } else if (appointment.status === 'pending') {
+    if (isTeacher() && appointment.initiatedBy === 'student') { main = primary('appointment-status', status('confirmed'), 'Confirm appointment'); more.push(item('appointment-status', status('declined'), 'Decline appointment', true)); }
+    else if (isStudent() && appointment.initiatedBy === 'teacher') { main = primary('appointment-status', status('confirmed'), 'Accept appointment'); more.push(item('appointment-status', status('declined'), 'Decline appointment', true)); }
+    else more.push(item('appointment-status', status('cancelled'), 'Cancel request', true));
+  } else if (appointment.status === 'confirmed') {
+    if (isTeacher()) main = primary('appointment-status', status('completed'), 'Mark as completed');
+    more.push(item('appointment-status', status('cancelled'), 'Cancel appointment', true));
   }
-  if (appointment.status === 'pending') {
-    if (isTeacher() && appointment.initiatedBy === 'student') return `<button class="btn btn-small" data-action="appointment-status" data-id="${appointment.id}" data-status="confirmed">Confirm appointment</button><button class="btn btn-small btn-quiet" data-action="appointment-status" data-id="${appointment.id}" data-status="declined">Decline appointment</button>`;
-    if (isStudent() && appointment.initiatedBy === 'teacher') return `<button class="btn btn-small" data-action="appointment-status" data-id="${appointment.id}" data-status="confirmed">Accept appointment</button><button class="btn btn-small btn-quiet" data-action="appointment-status" data-id="${appointment.id}" data-status="declined">Decline appointment</button>`;
-    return `<button class="btn btn-small btn-quiet" data-action="appointment-status" data-id="${appointment.id}" data-status="cancelled">Cancel request</button>`;
-  }
-  if (appointment.status === 'confirmed') {
-    if (isTeacher()) return `<button class="btn btn-small" data-action="appointment-status" data-id="${appointment.id}" data-status="completed">Mark as completed</button><button class="btn btn-small btn-quiet" data-action="appointment-status" data-id="${appointment.id}" data-status="cancelled">Cancel appointment</button>`;
-    return `<button class="btn btn-small btn-quiet" data-action="appointment-status" data-id="${appointment.id}" data-status="cancelled">Cancel appointment</button>`;
-  }
-  return '';
+  const menu = more.length ? `<details class="more-menu"><summary aria-label="More actions" title="More actions">&bull;&bull;&bull;</summary><div class="more-menu-panel" role="group" aria-label="More actions">${more.join('')}</div></details>` : '';
+  return { main, menu };
 }
 function appointmentCard(appointment) {
   const other = isStudent() ? appointment.teacherId : appointment.studentId;
@@ -290,18 +260,15 @@ function appointmentCard(appointment) {
   const savedNotes = appointment.status === 'completed' && (appointment.notes || appointment.recommendation) ? `<div class="consultation-summary"><b>Consultation record</b><p>${esc(appointment.notes || 'No consultation notes were recorded.')}</p>${appointment.recommendation ? `<small>Recommended follow-up: ${esc(appointment.recommendation)}</small>` : ''}</div>` : '';
   const proposal = appointment.proposedSchedule?.status === 'pending' ? `<div class="reschedule-proposal"><b>Proposed schedule change</b><p>${fmtDate(appointment.proposedSchedule.date)} · ${esc(appointment.proposedSchedule.time)}</p><small>The confirmed appointment remains scheduled for ${fmtDate(appointment.date)} at ${esc(appointment.time)} until this proposal is accepted.</small></div>` : '';
   const canPropose = appointment.status === 'confirmed' && !appointment.proposedSchedule;
+  const actions = appointmentStatusActions(appointment);
   const dateValue = new Date(`${appointment.date}T00:00:00`);
-  return `<article class="appointment-row"><div class="date-block"><strong>${dateValue.getDate()}</strong><span>${dateValue.toLocaleDateString('en-PH', { month: 'short' })}</span></div><div class="appointment-main"><div class="row-between"><div><strong>Consultation with ${esc(otherName)}</strong><span class="table-sub">${esc(appointment.course)} · ${appointment.mode === 'Online' ? 'Online' : esc(appointment.location || 'On campus')}</span></div>${status}</div><p>${fmtDate(appointment.date)} · ${esc(appointment.time)} · ${esc(appointment.mode)}</p><p class="appointment-reason">${esc(appointment.reason)}</p>${proposal}${savedNotes}${teacherNotes}${canPropose ? `<details class="reschedule-box"><summary>Propose a new schedule</summary><form class="reschedule-form" data-form="reschedule" data-id="${appointment.id}"><div class="form-grid"><label>New date<input type="date" name="date" min="${localDateString()}" value="${appointment.date}" required></label><label>New time<input type="time" name="time" min="${model.availability.start}" step="1800" value="${appointment.time}" required></label></div><button class="btn btn-small btn-quiet" type="submit">Send proposed schedule</button></form></details>` : ''}<div class="row-actions">${appointmentStatusActions(appointment)}</div></div></article>`;
+  return `<article class="appointment-row"><div class="date-block"><strong>${dateValue.getDate()}</strong><span>${dateValue.toLocaleDateString('en-PH', { month: 'short' })}</span></div><div class="appointment-main"><div class="row-between"><div><strong>Consultation with ${esc(otherName)}</strong><span class="table-sub">${fmtDate(appointment.date)} · ${esc(appointment.time)} · ${esc(appointment.course)} · ${appointment.mode === 'Online' ? 'Online' : esc(appointment.location || 'On campus')}</span></div><div class="appointment-status">${status}${actions.menu}</div></div><p class="appointment-reason">${esc(appointment.reason)}</p>${proposal}${savedNotes}${teacherNotes}${canPropose ? `<details class="reschedule-box"><summary>Propose a new schedule</summary><form class="reschedule-form" data-form="reschedule" data-id="${appointment.id}"><div class="form-grid"><label>New date<input type="date" name="date" min="${localDateString()}" value="${appointment.date}" required></label><label>New time<input type="time" name="time" min="${model.availability.start}" step="1800" value="${appointment.time}" required></label></div><button class="btn btn-small btn-quiet" type="submit">Send proposed schedule</button></form></details>` : ''}${actions.main ? `<div class="row-actions">${actions.main}</div>` : ''}</div></article>`;
 }
-function sectionHead(title, subtitle, actions) {
-  return `<div class="section-heading"><div><h1 id="pageHeading">${title}</h1><p>${subtitle}</p></div>${actions || ''}</div>`;
-}
-function statBlock(label, value, note, icon, color, extra) {
+function sectionHead(title, subtitle, actions) { return `<div class="section-heading"><div><h1 id="pageHeading">${title}</h1><p>${subtitle}</p></div>${actions || ''}</div>`; }
+function statBlock(label, value, note, color, extra) {
   return `<article class="stat-block ${color || ''}"><div class="stat-top"><span>${label}</span></div><strong>${value}</strong><small>${note || ''}</small>${extra || ''}</article>`;
 }
-function emptyState(title, body, action) {
-  return `<div class="empty-state"><strong>${title}</strong><p>${body}</p>${action || ''}</div>`;
-}
+function emptyState(title, body, action) { return `<div class="empty-state"><strong>${title}</strong><p>${body}</p>${action || ''}</div>`; }
 function pageNav() {
   const pages = isStudent() ? studentPages : teacherPages;
   let lastGroup = '';
@@ -346,9 +313,9 @@ function studentDashboard() {
   const notification = myNotifications().slice(0, 2).map(n => `<div class="activity-line"><span class="activity-dot ${n.level}"></span><div><strong>${esc(n.title)}</strong><p>${esc(n.message)}</p><small>${fmtDateTime(n.createdAt)}</small></div></div>`).join('') || emptyState('No notifications', 'Academic and appointment notifications will appear here.');
   const appointmentContent = appointments.map(appointment => appointmentCard(appointment)).join('') || emptyState('No upcoming consultations', 'Request an appointment when you need academic advising.', `<button class="btn btn-small" data-action="navigate" data-page="Appointments">Request an appointment</button>`);
   return `<section class="welcome-band"><div><span class="overline">STUDENT WORKSPACE</span><h1 id="pageHeading">${esc(student.first)} ${esc(student.last)}</h1><p>${nextStep}</p><button class="btn btn-small btn-hero" type="button" data-action="navigate" data-page="Appointments">Request advising</button><div class="welcome-meta"><span>${esc(student.studentNo)}</span><span>${esc(student.course)}</span><span>${esc(student.section)}</span></div></div><div class="welcome-grade"><small>Cumulative grade point average</small><strong>${stats.gpa.toFixed(2)}</strong><span>1.00 is the highest grade point</span></div></section>
-      <div class="stats-grid">${statBlock('Current subjects', currentStats.rows.length, semester?.label || 'No active semester', '')}${statBlock('Units earned', `${stats.earned} / ${PROGRAM_UNITS}`, `${Math.round(stats.earned / PROGRAM_UNITS * 100)}% of program units`, '')}${statBlock('Subjects requiring attention', atRisk.length, atRisk.length ? 'Advising is recommended' : 'No subjects flagged', '', atRisk.length ? 'warning' : '')}${statBlock('Unread notifications', unread, 'Academic and appointment notifications', '')}</div>
-      <div class="dashboard-columns"><section class="panel"><div class="panel-heading"><div><h2>Current semester performance</h2></div><button class="text-button" data-action="navigate" data-page="Evaluation">View academic evaluation ${ic('arrow-right')}</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Grade point</th><th>Current percentage</th><th>Standing</th></tr></thead><tbody>${records}</tbody></table></div></section><section class="panel"><div class="panel-heading"><div><h2>Recent notifications</h2></div><button class="text-button" data-action="navigate" data-page="Alerts">View all notifications ${ic('arrow-right')}</button></div><div class="activity-list">${notification}</div></section></div>
-      <div class="dashboard-columns"><section class="panel"><div class="panel-heading"><div><h2>Upcoming consultations</h2></div><button class="text-button" data-action="navigate" data-page="Appointments">View appointments ${ic('arrow-right')}</button></div><div class="appointment-list compact">${appointmentContent}</div></section><section class="panel"><div class="panel-heading"><div><h2>Recommended actions</h2></div></div><div class="quick-links"><button data-action="navigate" data-page="Curriculum"><span>${ic('curriculum')}</span><b>Review curriculum progress</b><small>View passed, in-progress, and remaining subjects</small><i aria-hidden="true">${ic('chevron-right')}</i></button><button data-action="navigate" data-page="Appointments"><span>${ic('appointments')}</span><b>Request an advising appointment</b><small>Discuss academic concerns with your faculty adviser</small><i aria-hidden="true">${ic('chevron-right')}</i></button><button data-action="download-record"><span>${ic('records')}</span><b>Download academic record</b><small>Save your academic history as a CSV file</small><i aria-hidden="true">${ic('download')}</i></button></div></section></div><section class="panel"><div class="panel-heading"><div><h2>Academic support plans</h2></div><span class="fine-print">${plural(model.interventions.filter(i => i.studentId === student.id).length, 'plan', 'plans')}</span></div><div class="intervention-list">${model.interventions.filter(i => i.studentId === student.id).map(i => `<div class="intervention-row"><div><b>${esc(i.title)}</b><small>${esc(i.course)} · Due ${fmtDate(i.dueDate)}</small><p>${esc(i.description)}</p>${i.outcome ? `<small>Latest update: ${esc(i.outcome)}</small>` : ''}</div>${pill(i.status)}</div>`).join('') || emptyState('No academic support plans', 'When an academic support plan is recommended, its progress will appear here.')}</div></section>`;
+      <div class="stats-grid">${statBlock('Current subjects', currentStats.rows.length, semester?.label || 'No active semester')}${statBlock('Units earned', `${stats.earned} / ${PROGRAM_UNITS}`, `${Math.round(stats.earned / PROGRAM_UNITS * 100)}% of program units`)}${statBlock('Subjects requiring attention', atRisk.length, atRisk.length ? 'Advising is recommended' : 'No subjects flagged', atRisk.length ? 'warning' : '')}${statBlock('Unread notifications', unread, 'Academic and appointment notifications')}</div>
+      <div class="dashboard-columns"><div class="bento-col"><section class="panel"><div class="panel-heading"><div><h2>Current semester performance</h2></div><button class="text-button" data-action="navigate" data-page="Evaluation">View academic evaluation ${ic('arrow-right')}</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Grade point</th><th>Current percentage</th><th>Standing</th></tr></thead><tbody>${records}</tbody></table></div></section><section class="panel"><div class="panel-heading"><div><h2>Upcoming consultations</h2></div><button class="text-button" data-action="navigate" data-page="Appointments">View appointments ${ic('arrow-right')}</button></div><div class="appointment-list compact">${appointmentContent}</div></section></div><div class="bento-col"><section class="panel"><div class="panel-heading"><div><h2>Recent notifications</h2></div><button class="text-button" data-action="navigate" data-page="Alerts">View all notifications ${ic('arrow-right')}</button></div><div class="activity-list">${notification}</div></section><section class="panel"><div class="panel-heading"><div><h2>Recommended actions</h2></div></div><div class="quick-links"><button data-action="navigate" data-page="Curriculum"><span>${ic('curriculum')}</span><b>Review curriculum progress</b><small>View passed, in-progress, and remaining subjects</small><i aria-hidden="true">${ic('chevron-right')}</i></button><button data-action="navigate" data-page="Appointments"><span>${ic('appointments')}</span><b>Request an advising appointment</b><small>Discuss academic concerns with your faculty adviser</small><i aria-hidden="true">${ic('chevron-right')}</i></button><button data-action="download-record"><span>${ic('records')}</span><b>Download academic record</b><small>Save your academic history as a CSV file</small><i aria-hidden="true">${ic('download')}</i></button></div></section></div></div>
+<section class="panel"><div class="panel-heading"><div><h2>Academic support plans</h2></div><span class="fine-print">${plural(model.interventions.filter(i => i.studentId === student.id).length, 'plan', 'plans')}</span></div><div class="intervention-list">${model.interventions.filter(i => i.studentId === student.id).map(i => `<div class="intervention-row"><div><b>${esc(i.title)}</b><small>${esc(i.course)} · Due ${fmtDate(i.dueDate)}</small><p>${esc(i.description)}</p>${i.outcome ? `<small>Latest update: ${esc(i.outcome)}</small>` : ''}</div>${pill(i.status)}</div>`).join('') || emptyState('No academic support plans', 'When an academic support plan is recommended, its progress will appear here.')}</div></section>`;
 }
 function teacherDashboard() {
   const classes = model.classes.filter(c => c.teacherId === userId);
@@ -364,9 +331,9 @@ function teacherDashboard() {
   }).join('');
   const latest = model.activity.slice(0, 4).map(item => `<div class="activity-line"><span class="activity-dot"></span><div><strong>${esc(item.text)}</strong><small>${fmtDateTime(item.createdAt)}</small></div></div>`).join('');
   return `<section class="welcome-band teacher-band"><div><span class="overline">FACULTY WORKSPACE</span><h1 id="pageHeading">Good day, Prof. ${esc(currentUser().last)}.</h1><p>Monitor class performance, maintain class records, and connect students with timely academic support.</p><div class="welcome-meta"><span>${esc(currentUser().department)}</span><span>${plural(classes.length, 'assigned class', 'assigned classes')}</span></div></div><div class="welcome-grade"><small>Class average</small><strong>${avg.toFixed(1)}%</strong><span>Across assigned classes</span></div></section>
-      <div class="stats-grid">${statBlock('Assigned classes', classes.length, 'Current class assignments', '')}${statBlock('Students monitored', allRows.length, 'Across assigned classes', '')}${statBlock('Requiring attention', concerns.length, 'Failing or at-risk standing', '', concerns.length ? 'warning' : '')}${statBlock('Pending requests', pending, 'Appointment requests awaiting a response', '')}</div>
-      <div class="dashboard-columns"><section class="panel"><div class="panel-heading"><div><h2>Assigned classes</h2></div><button class="text-button" data-action="navigate" data-page="Classes">View assigned classes ${ic('arrow-right')}</button></div><div class="class-list">${classItems || emptyState('No classes assigned', 'Class assignments will appear here once they are recorded.')}</div></section><section class="panel"><div class="panel-heading"><div><h2>Students requiring attention</h2></div><button class="text-button" data-action="navigate" data-page="Students">View student monitoring ${ic('arrow-right')}</button></div><div class="attention-list">${concerns.slice(0, 4).map(r => `<div class="attention-row"><span class="avatar small-avatar">${initials(fullName(r.student))}</span><div><button class="table-link" data-action="student-detail" data-id="${r.student.id}">${esc(fullName(r.student))}</button><small>${esc(r.course)} · ${r.percent?.toFixed(1) ?? '—'}%</small></div>${pill(r.standing)}</div>`).join('') || emptyState('No students requiring attention', 'No students currently meet the configured academic alert thresholds.')}</div></section></div>
-      <div class="dashboard-columns"><section class="panel"><div class="panel-heading"><div><h2>Upcoming appointments</h2></div><button class="text-button" data-action="navigate" data-page="Appointments">View appointments ${ic('arrow-right')}</button></div><div class="appointment-list compact">${appointments.map(appointmentCard).join('') || emptyState('No upcoming appointments', 'Pending and confirmed appointments will appear here.')}</div></section><section class="panel"><div class="panel-heading"><div><h2>Workspace activity</h2></div></div><div class="activity-list">${latest || emptyState('No recent activity', 'Grade changes and advising actions will appear here.')}</div></section></div>`;
+      <div class="stats-grid">${statBlock('Assigned classes', classes.length, 'Current class assignments')}${statBlock('Students monitored', allRows.length, 'Across assigned classes')}${statBlock('Requiring attention', concerns.length, 'Failing or at-risk standing', concerns.length ? 'warning' : '')}${statBlock('Pending requests', pending, 'Appointment requests awaiting a response')}</div>
+      <div class="dashboard-columns"><div class="bento-col"><section class="panel"><div class="panel-heading"><div><h2>Assigned classes</h2></div><button class="text-button" data-action="navigate" data-page="Classes">View assigned classes ${ic('arrow-right')}</button></div><div class="class-list">${classItems || emptyState('No classes assigned', 'Class assignments will appear here once they are recorded.')}</div></section><section class="panel"><div class="panel-heading"><div><h2>Upcoming appointments</h2></div><button class="text-button" data-action="navigate" data-page="Appointments">View appointments ${ic('arrow-right')}</button></div><div class="appointment-list compact">${appointments.map(appointmentCard).join('') || emptyState('No upcoming appointments', 'Pending and confirmed appointments will appear here.')}</div></section></div><div class="bento-col"><section class="panel"><div class="panel-heading"><div><h2>Students requiring attention</h2></div><button class="text-button" data-action="navigate" data-page="Students">View student monitoring ${ic('arrow-right')}</button></div><div class="attention-list">${concerns.slice(0, 4).map(r => `<div class="attention-row"><span class="avatar small-avatar">${initials(fullName(r.student))}</span><div><button class="table-link" data-action="student-detail" data-id="${r.student.id}">${esc(fullName(r.student))}</button><small>${esc(r.course)} · ${r.percent?.toFixed(1) ?? '—'}%</small></div>${pill(r.standing)}</div>`).join('') || emptyState('No students requiring attention', 'No students currently meet the configured academic alert thresholds.')}</div></section><section class="panel"><div class="panel-heading"><div><h2>Workspace activity</h2></div></div><div class="activity-list">${latest || emptyState('No recent activity', 'Grade changes and advising actions will appear here.')}</div></section></div></div>
+`;
 }
 function renderEvaluation() {
   const semesters = myStudentSemesters();
@@ -388,7 +355,7 @@ function renderEvaluation() {
     return `<tr><td><b>${esc(s.label)}</b>${s.current ? '<span class="subtle-label">Current</span>' : ''}</td><td>${st.units}</td><td>${st.gpa.toFixed(2)}</td><td>${st.passed} / ${st.rows.length}</td></tr>`;
   }).join('');
   const scaleRows = scale.map(row => `<tr><td><b>${row[1].toFixed(2)}</b></td><td>${esc(row[3])}</td><td>${esc(row[2])}</td></tr>`).join('');
-  return `${sectionHead('Academic evaluation', 'Review subject grades, assessment components, and semester performance.')}<div class="tabs" aria-label="Select academic semester">${tabs}</div><div class="stats-grid">${statBlock('Semester grade point average', currentStats.gpa.toFixed(2), selected.label, '')}${statBlock('Cumulative grade point average', cumulative.gpa.toFixed(2), '1.00 is the highest grade point', '')}${statBlock('Units earned', cumulative.earned, `of ${PROGRAM_UNITS} program units · ${progress}%`, '', '', `<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" aria-label="Program units earned"><span style="width:${progress}%"></span></div>`)}${statBlock('Subjects at risk', currentStats.risk, 'In the selected semester', '', currentStats.risk ? 'warning' : '')}</div><section><div class="section-subhead"><div><span class="eyebrow">SUBJECT DETAILS</span><h2>${esc(selected.label)}</h2></div><small>${plural(currentStats.rows.length, 'subject', 'subjects')} recorded</small></div><div class="subject-list">${subjects}</div></section><section class="panel"><div class="panel-heading"><div><h2>Semester summary</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Semester</th><th>Units</th><th>Semester grade point average</th><th>Passed subjects</th></tr></thead><tbody>${history}</tbody></table></div></section><details class="panel reference-panel"><summary>View grading scale <i class="disclosure" aria-hidden="true">${ic('chevron-down')}</i></summary><div class="table-wrap"><table class="data-table"><thead><tr><th>Grade point</th><th>Percentage</th><th>Description</th></tr></thead><tbody>${scaleRows}<tr><td><b>INC</b></td><td>—</td><td>Incomplete</td></tr><tr><td><b>W</b></td><td>—</td><td>Withdrawn</td></tr></tbody></table></div><p class="fine-print">This demonstration applies the grading scale shown above. Confirm current grading policies with the appropriate university office before relying on these results.</p></details>`;
+  return `${sectionHead('Academic evaluation', 'Review subject grades, assessment components, and semester performance.')}<div class="tabs" aria-label="Select academic semester">${tabs}</div><div class="stats-grid">${statBlock('Semester grade point average', currentStats.gpa.toFixed(2), selected.label)}${statBlock('Cumulative grade point average', cumulative.gpa.toFixed(2), '1.00 is the highest grade point')}${statBlock('Units earned', cumulative.earned, `of ${PROGRAM_UNITS} program units · ${progress}%`, '', `<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}" aria-label="Program units earned"><span style="width:${progress}%"></span></div>`)}${statBlock('Subjects at risk', currentStats.risk, 'In the selected semester', currentStats.risk ? 'warning' : '')}</div><section><div class="section-subhead"><div><span class="eyebrow">SUBJECT DETAILS</span><h2>${esc(selected.label)}</h2></div><small>${plural(currentStats.rows.length, 'subject', 'subjects')} recorded</small></div><div class="subject-list">${subjects}</div></section><section class="panel"><div class="panel-heading"><div><h2>Semester summary</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Semester</th><th>Units</th><th>Semester grade point average</th><th>Passed subjects</th></tr></thead><tbody>${history}</tbody></table></div></section><details class="panel reference-panel"><summary>View grading scale <i class="disclosure" aria-hidden="true">${ic('chevron-down')}</i></summary><div class="table-wrap"><table class="data-table"><thead><tr><th>Grade point</th><th>Percentage</th><th>Description</th></tr></thead><tbody>${scaleRows}<tr><td><b>INC</b></td><td>—</td><td>Incomplete</td></tr><tr><td><b>W</b></td><td>—</td><td>Withdrawn</td></tr></tbody></table></div><p class="fine-print">This demonstration applies the grading scale shown above. Confirm current grading policies with the appropriate university office before relying on these results.</p></details>`;
 }
 function curriculumRows() {
   const student = currentStudent();
@@ -407,7 +374,7 @@ function renderCurriculum() {
   const entries = curriculumRows();
   const counts = { passed: entries.filter(e => e.status === 'passed').length, ongoing: entries.filter(e => e.status === 'in-progress').length, incomplete: entries.filter(e => e.status === 'incomplete').length, failed: entries.filter(e => e.status === 'failed').length, remaining: entries.filter(e => e.status === 'remaining').length };
   const rows = entries.map(e => `<tr><td><b>${esc(e.code)}</b><span class="table-sub">${esc(e.title)}</span></td><td>${esc(e.year)}</td><td>${esc(e.semester)}</td><td>${e.units}</td><td>${e.prerequisite ? `<span class="table-sub">${esc(e.prerequisite)}</span>` : '—'}</td><td>${pill(e.status)}</td></tr>`).join('');
-  return `${sectionHead('Curriculum progress', 'Monitor passed, in-progress, incomplete, failed, and remaining subjects in your program.')}<div class="stats-grid stats-five">${statBlock('Passed', counts.passed, 'Subjects with a passing grade', '')}${statBlock('In progress', counts.ongoing, 'Current semester', '')}${statBlock('Incomplete', counts.incomplete, 'Grades not yet complete', '', counts.incomplete ? 'warning' : '')}${statBlock('Failed', counts.failed, 'Requires academic planning', '', counts.failed ? 'danger' : '')}${statBlock('Remaining', counts.remaining, 'Planned subjects shown for demonstration', '')}</div><section class="panel"><div class="panel-heading"><div><span class="eyebrow">PROGRAM CURRICULUM</span><h2>${esc(currentStudent().course)}</h2></div><span class="fine-print">Illustrative curriculum</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Year</th><th>Semester</th><th>Units</th><th>Prerequisite</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div><p class="fine-print">This view lists the subjects recorded in the demonstration data and a small set of illustrative remaining subjects. Verify planned subjects and prerequisites against the official curriculum of your program.</p></section>`;
+  return `${sectionHead('Curriculum progress', 'Monitor passed, in-progress, incomplete, failed, and remaining subjects in your program.')}<div class="stats-grid stats-five">${statBlock('Passed', counts.passed, 'Subjects with a passing grade')}${statBlock('In progress', counts.ongoing, 'Current semester')}${statBlock('Incomplete', counts.incomplete, 'Grades not yet complete', counts.incomplete ? 'warning' : '')}${statBlock('Failed', counts.failed, 'Requires academic planning', counts.failed ? 'danger' : '')}${statBlock('Remaining', counts.remaining, 'Planned subjects shown for demonstration')}</div><section class="panel"><div class="panel-heading"><div><span class="eyebrow">PROGRAM CURRICULUM</span><h2>${esc(currentStudent().course)}</h2></div><span class="fine-print">Illustrative curriculum</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Year</th><th>Semester</th><th>Units</th><th>Prerequisite</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div><p class="fine-print">This view lists the subjects recorded in the demonstration data and a small set of illustrative remaining subjects. Verify planned subjects and prerequisites against the official curriculum of your program.</p></section>`;
 }
 function renderRecords() {
   const student = currentStudent();
@@ -418,7 +385,7 @@ function renderRecords() {
     const s = !result ? 'incomplete' : result.gradePoint > 3 ? 'failed' : result.gradePoint === 3 ? 'risk' : 'passed';
     return `<tr><td><b>${esc(row.code)}</b><span class="table-sub">${esc(row.title)}</span></td><td>${esc(row.semester)}</td><td>${row.units}</td><td>${result ? result.gradePoint.toFixed(2) : '—'}</td><td>${result ? `${result.roundedPercent}%` : '—'}</td><td>${pill(s)}</td></tr>`;
   }).join('');
-  return `${sectionHead('Academic records', 'A consolidated history of your recorded subjects, grades, and academic standing.', `<button class="btn btn-primary" data-action="download-record">${ic('download')} Export academic record</button>`)}<div class="stats-grid">${statBlock('Recorded subjects', all.length, 'Across available semesters', '')}${statBlock('Cumulative grade point average', stats.gpa.toFixed(2), 'Based on recorded grades', '')}${statBlock('Units earned', stats.earned, `of ${PROGRAM_UNITS} program units`, '')}${statBlock('Semesters recorded', student.semesters.length, 'Academic semesters on file', '')}</div><section class="panel"><div class="panel-heading"><div><h2>Subject records</h2></div><span class="fine-print">Demonstration data</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Semester</th><th>Units</th><th>Grade point</th><th>Percentage</th><th>Standing</th></tr></thead><tbody>${rows}</tbody></table></div><div class="notice-box"><b>Record status</b><p>This is a locally stored demonstration record. It is not an official transcript or a certified academic document of the Polytechnic University of the Philippines.</p></div></section>`;
+  return `${sectionHead('Academic records', 'A consolidated history of your recorded subjects, grades, and academic standing.', `<button class="btn btn-primary" data-action="download-record">${ic('download')} Export academic record</button>`)}<div class="stats-grid">${statBlock('Recorded subjects', all.length, 'Across available semesters')}${statBlock('Cumulative grade point average', stats.gpa.toFixed(2), 'Based on recorded grades')}${statBlock('Units earned', stats.earned, `of ${PROGRAM_UNITS} program units`)}${statBlock('Semesters recorded', student.semesters.length, 'Academic semesters on file')}</div><section class="panel"><div class="panel-heading"><div><h2>Subject records</h2></div><span class="fine-print">Demonstration data</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Semester</th><th>Units</th><th>Grade point</th><th>Percentage</th><th>Standing</th></tr></thead><tbody>${rows}</tbody></table></div><div class="notice-box"><b>Record status</b><p>This is a locally stored demonstration record. It is not an official transcript or a certified academic document of the Polytechnic University of the Philippines.</p></div></section>`;
 }
 function renderClasses() {
   const classes = model.classes.filter(c => c.teacherId === userId);
@@ -486,7 +453,7 @@ function renderStudentDetail(id) {
   const ackLevel = academicAlerts.length ? (academicAlerts.every(n => n.read) ? 'success' : 'warning') : 'neutral';
   const appointmentHistory = model.appointments.filter(a => a.studentId === id).sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`)).map(a => `<div class="intervention-row"><div><b>${esc(a.course)} consultation · ${fmtDate(a.date)}</b><small>${esc(a.time)} · ${esc(a.mode)}</small>${a.notes ? `<p>${esc(a.notes)}</p>` : ''}</div>${pill(a.status)}</div>`).join('') || '<p class="fine-print">No consultations have been recorded for this student.</p>';
   const appointmentButton = `<button class="btn btn-small" data-action="new-appointment-for" data-id="${id}">Schedule consultation</button>`;
-  return `${sectionHead('Student profile', 'Review academic performance, record history, and advising needs.', `<button class="btn btn-quiet" data-action="back-students">${ic('arrow-left')} Back to student list</button>`)}<section class="panel student-profile-head"><span class="large-avatar">${initials(fullName(student))}</span><div><span class="eyebrow">STUDENT RECORD</span><h2>${esc(fullName(student))}</h2><p>${esc(student.studentNo)} · ${esc(student.course)} · ${esc(student.section)}</p><div class="profile-head-status"><span class="pill ${ackLevel}">${esc(acknowledgement)}</span></div></div><div class="profile-actions">${appointmentButton}</div></section><div class="stats-grid">${statBlock('Current subject', classRecord.code, classRecord.title, '')}${statBlock('Current percentage', percent === null ? '—' : `${percent.toFixed(1)}%`, 'Based on class assessments', '')}${statBlock('Grade point', grade?.gradePoint.toFixed(2) ?? '—', grade?.description || 'Incomplete', '')}${statBlock('Standing', statusMeta(standingFor(percent))[0], 'Based on current thresholds', '!', standingFor(percent) === 'failed' ? 'danger' : standingFor(percent) === 'risk' ? 'warning' : '')}</div><div class="dashboard-columns"><section class="panel"><div class="panel-heading"><div><span class="eyebrow">CURRENT ASSESSMENTS</span><h2>${esc(classRecord.code)} · ${esc(classRecord.title)}</h2></div>${pill(standingFor(percent))}</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Assessment</th><th>Weight</th><th>Score</th><th>Weighted score</th></tr></thead><tbody>${classRecord.assessments.map((a, index) => `<tr><td>${esc(a.name)}</td><td>${a.weight}%</td><td>${classRecord.grades[id]?.[index] ?? '—'}</td><td>${classRecord.grades[id]?.[index] == null ? '—' : (classRecord.grades[id][index] * a.weight / 100).toFixed(2)}</td></tr>`).join('')}</tbody></table></div><p class="fine-print">These scores also appear in the student's academic evaluation.</p></section><section class="panel"><div class="panel-heading"><div><h2>Academic support plans</h2></div></div>${interventions}</section></div><section class="panel"><div class="panel-heading"><div><h2>Advising consultations</h2></div></div><div class="intervention-list">${appointmentHistory}</div></section><section class="panel"><div class="panel-heading"><div><h2>Previous academic records</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Semester</th><th>Grade point</th></tr></thead><tbody>${past || '<tr><td colspan="3">No previous academic records are available.</td></tr>'}</tbody></table></div></section>`;
+  return `${sectionHead('Student profile', 'Review academic performance, record history, and advising needs.', `<button class="btn btn-quiet" data-action="back-students">${ic('arrow-left')} Back to student list</button>`)}<section class="panel student-profile-head"><span class="large-avatar">${initials(fullName(student))}</span><div><span class="eyebrow">STUDENT RECORD</span><h2>${esc(fullName(student))}</h2><p>${esc(student.studentNo)} · ${esc(student.course)} · ${esc(student.section)}</p><div class="profile-head-status"><span class="pill ${ackLevel}">${esc(acknowledgement)}</span></div></div><div class="profile-actions">${appointmentButton}</div></section><div class="stats-grid">${statBlock('Current subject', classRecord.code, classRecord.title)}${statBlock('Current percentage', percent === null ? '—' : `${percent.toFixed(1)}%`, 'Based on class assessments')}${statBlock('Grade point', grade?.gradePoint.toFixed(2) ?? '—', grade?.description || 'Incomplete')}${statBlock('Standing', statusMeta(standingFor(percent))[0], 'Based on current thresholds', standingFor(percent) === 'failed' ? 'danger' : standingFor(percent) === 'risk' ? 'warning' : '')}</div><div class="dashboard-columns"><section class="panel"><div class="panel-heading"><div><span class="eyebrow">CURRENT ASSESSMENTS</span><h2>${esc(classRecord.code)} · ${esc(classRecord.title)}</h2></div>${pill(standingFor(percent))}</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Assessment</th><th>Weight</th><th>Score</th><th>Weighted score</th></tr></thead><tbody>${classRecord.assessments.map((a, index) => `<tr><td>${esc(a.name)}</td><td>${a.weight}%</td><td>${classRecord.grades[id]?.[index] ?? '—'}</td><td>${classRecord.grades[id]?.[index] == null ? '—' : (classRecord.grades[id][index] * a.weight / 100).toFixed(2)}</td></tr>`).join('')}</tbody></table></div><p class="fine-print">These scores also appear in the student's academic evaluation.</p></section><section class="panel"><div class="panel-heading"><div><h2>Academic support plans</h2></div></div>${interventions}</section></div><section class="panel"><div class="panel-heading"><div><h2>Advising consultations</h2></div></div><div class="intervention-list">${appointmentHistory}</div></section><section class="panel"><div class="panel-heading"><div><h2>Previous academic records</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Semester</th><th>Grade point</th></tr></thead><tbody>${past || '<tr><td colspan="3">No previous academic records are available.</td></tr>'}</tbody></table></div></section>`;
 }
 function renderAppointments() {
   const appointments = myAppointments().slice().sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
@@ -497,7 +464,7 @@ function renderAppointments() {
 function renderAdvising() {
   const concerns = model.classes.filter(c => c.teacherId === userId).flatMap(c => classRows(c).filter(row => ['risk', 'failed'].includes(row.standing)).map(row => ({ ...row, course: c.code })));
   const interventions = model.interventions.map(i => `<div class="intervention-row"><div><b>${esc(i.title)}</b><small>${esc(studentName(i.studentId))} · ${esc(i.course)} · Due ${fmtDate(i.dueDate)}</small><p>${esc(i.description)}</p>${i.outcome ? `<small>Outcome: ${esc(i.outcome)}</small>` : ''}<details class="outcome-editor"><summary>Record progress or outcome</summary><form class="outcome-form" data-form="intervention-outcome" data-id="${i.id}"><textarea name="outcome" rows="2" maxlength="500" placeholder="Record progress, result, or remaining concern">${esc(i.outcome || '')}</textarea><button class="btn btn-small btn-quiet" type="submit">Save outcome</button></form></details></div><div class="intervention-actions">${pill(i.status)}<select data-intervention-status="${i.id}" aria-label="Update support plan status"><option value="planned" ${i.status === 'planned' ? 'selected' : ''}>Planned</option><option value="in-progress" ${i.status === 'in-progress' ? 'selected' : ''}>In progress</option><option value="completed" ${i.status === 'completed' ? 'selected' : ''}>Completed</option></select></div></div>`).join('') || emptyState('No academic support plans', 'Create an academic support plan for a student who needs assistance.');
-  return `${sectionHead('Advising and support plans', 'Review students requiring attention, schedule advising consultations, and document academic support plans.')}<div class="dashboard-columns"><section class="panel"><div class="panel-heading"><div><h2>Students requiring attention</h2></div><span class="fine-print">${plural(concerns.length, 'student', 'students')} requiring attention</span></div><div class="attention-list">${concerns.map(row => `<div class="attention-row"><span class="avatar small-avatar">${initials(fullName(row.student))}</span><div><button class="table-link" data-action="student-detail" data-id="${row.student.id}">${esc(fullName(row.student))}</button><small>${esc(row.course)} · ${row.percent?.toFixed(1) ?? '—'}%</small></div>${pill(row.standing)}<button class="text-button" data-action="new-appointment-for" data-id="${row.student.id}">Schedule consultation ${ic('arrow-right')}</button></div>`).join('') || emptyState('No students requiring attention', 'Students who meet the configured academic alert thresholds will appear here.')}</div></section><section class="panel"><div class="panel-heading"><div><h2>New academic support plan</h2></div></div><form id="interventionForm"><label>Student<select name="studentId" required>${model.students.filter(s => activeClass().grades[s.id]).map(s => `<option value="${s.id}">${esc(fullName(s))}</option>`).join('')}</select></label><label>Subject<input name="course" value="${esc(activeClass().code)}" required></label><label>Support plan title<input name="title" maxlength="100" required placeholder="For example, weekly writing consultations"></label><label>Recommended action<textarea name="description" rows="3" required placeholder="Describe the academic support activities to be completed"></textarea></label><label>Target date<input type="date" name="dueDate" min="${localDateString()}" required></label><button class="btn btn-primary" type="submit">Create support plan</button></form></section></div><section class="panel"><div class="panel-heading"><div><h2>Support plan tracker</h2></div><span class="fine-print">${plural(model.interventions.length, 'plan', 'plans')}</span></div><div class="intervention-list">${interventions}</div></section><section class="panel threshold-panel"><div class="panel-heading"><div><h2>Academic alert thresholds</h2></div></div><form id="thresholdForm" class="threshold-form"><label>Minimum passing percentage<input type="number" name="failingPercent" min="50" max="90" step="0.1" value="${model.thresholds.failingPercent}" required></label><label>At-risk grade point threshold<select name="atRiskGradePoint"><option value="2.5" ${Number(model.thresholds.atRiskGradePoint) === 2.5 ? 'selected' : ''}>2.50 and above</option><option value="2.75" ${Number(model.thresholds.atRiskGradePoint) === 2.75 ? 'selected' : ''}>2.75 and above</option><option value="3" ${Number(model.thresholds.atRiskGradePoint) === 3 ? 'selected' : ''}>3.00 and above</option></select></label><button class="btn btn-small" type="submit">Save thresholds</button><p class="fine-print">Saving new thresholds recalculates student standings and sends in-app notifications when a student's standing changes.</p></form></section><section class="panel"><div class="panel-heading"><div><h2>Completed consultations</h2></div></div><div class="appointment-list">${myAppointments().filter(a => a.status === 'completed').map(appointmentCard).join('') || emptyState('No completed consultations', 'Consultation notes and recommendations will appear here after a consultation is completed.')}</div></section>`;
+  return `${sectionHead('Advising and support plans', 'Review students requiring attention, schedule advising consultations, and document academic support plans.')}<div class="dashboard-columns"><div class="bento-col"><section class="panel"><div class="panel-heading"><div><h2>Students requiring attention</h2></div><span class="fine-print">${plural(concerns.length, 'student', 'students')} requiring attention</span></div><div class="attention-list">${concerns.map(row => `<div class="attention-row"><span class="avatar small-avatar">${initials(fullName(row.student))}</span><div><button class="table-link" data-action="student-detail" data-id="${row.student.id}">${esc(fullName(row.student))}</button><small>${esc(row.course)} · ${row.percent?.toFixed(1) ?? '—'}%</small></div>${pill(row.standing)}<button class="text-button" data-action="new-appointment-for" data-id="${row.student.id}">Schedule consultation ${ic('arrow-right')}</button></div>`).join('') || emptyState('No students requiring attention', 'Students who meet the configured academic alert thresholds will appear here.')}</div></section><section class="panel"><div class="panel-heading"><div><h2>Support plan tracker</h2></div><span class="fine-print">${plural(model.interventions.length, 'plan', 'plans')}</span></div><div class="intervention-list">${interventions}</div></section></div><div class="bento-col"><section class="panel"><div class="panel-heading"><div><h2>New academic support plan</h2></div></div><form id="interventionForm"><label>Student<select name="studentId" required>${model.students.filter(s => activeClass().grades[s.id]).map(s => `<option value="${s.id}">${esc(fullName(s))}</option>`).join('')}</select></label><label>Subject<input name="course" value="${esc(activeClass().code)}" required></label><label>Support plan title<input name="title" maxlength="100" required placeholder="For example, weekly writing consultations"></label><label>Recommended action<textarea name="description" rows="3" required placeholder="Describe the academic support activities to be completed"></textarea></label><label>Target date<input type="date" name="dueDate" min="${localDateString()}" required></label><button class="btn btn-primary" type="submit">Create support plan</button></form></section></div></div><section class="panel threshold-panel"><div class="panel-heading"><div><h2>Academic alert thresholds</h2></div></div><form id="thresholdForm" class="threshold-form"><label>Minimum passing percentage<input type="number" name="failingPercent" min="50" max="90" step="0.1" value="${model.thresholds.failingPercent}" required></label><label>At-risk grade point threshold<select name="atRiskGradePoint"><option value="2.5" ${Number(model.thresholds.atRiskGradePoint) === 2.5 ? 'selected' : ''}>2.50 and above</option><option value="2.75" ${Number(model.thresholds.atRiskGradePoint) === 2.75 ? 'selected' : ''}>2.75 and above</option><option value="3" ${Number(model.thresholds.atRiskGradePoint) === 3 ? 'selected' : ''}>3.00 and above</option></select></label><button class="btn btn-small" type="submit">Save thresholds</button><p class="fine-print">Saving new thresholds recalculates student standings and sends in-app notifications when a student's standing changes.</p></form></section><section class="panel"><div class="panel-heading"><div><h2>Completed consultations</h2></div></div><div class="appointment-list">${myAppointments().filter(a => a.status === 'completed').map(appointmentCard).join('') || emptyState('No completed consultations', 'Consultation notes and recommendations will appear here after a consultation is completed.')}</div></section>`;
 }
 function renderAlerts() {
   const notifications = myNotifications().filter(n => params.alertFilter === 'all' || (params.alertFilter === 'unread' && !n.read) || n.category === params.alertFilter);
@@ -510,7 +477,8 @@ function renderProfile() {
     ['first', 'First name'], ['middle', 'Middle name'], ['last', 'Last name'], ['email', 'Email address'], ['mobile', 'Mobile number'], ['dob', 'Date of birth', 'date'], ['address', 'Address']
   ] : [['first', 'First name'], ['last', 'Last name'], ['email', 'Email address'], ['department', 'Department']];
   const view = params.profileEditing ? fields.map(([key, label, type]) => `<label>${label}<input name="${key}" type="${type || 'text'}" value="${esc(person[key] || '')}" ${['first', 'last', 'email'].includes(key) ? 'required' : ''}></label>`).join('') : fields.map(([key, label]) => `<div class="profile-detail"><dt>${label}</dt><dd>${esc(person[key] || '—')}</dd></div>`).join('');
-  return `${sectionHead('Profile and settings', 'Manage your personal information and local demonstration account.')}<div class="profile-layout"><section class="panel"><div class="profile-identity"><span class="large-avatar">${initials(fullName(person))}</span><div><h2>${esc(fullName(person))}</h2><p>${isStudent() ? `${esc(person.studentNo)} · ${esc(person.course)}` : 'Faculty · Polytechnic University of the Philippines'}</p></div><span class="account-role">${isStudent() ? 'STUDENT' : 'FACULTY'}</span></div><div class="profile-toolbar"><span class="eyebrow">PERSONAL INFORMATION</span><div class="profile-tools"><button class="btn btn-small btn-quiet" data-action="toggle-profile-edit">${params.profileEditing ? 'Cancel editing' : 'Edit profile'}</button><button class="btn btn-small btn-quiet mobile-only" data-action="logout" type="button">${ic('logout')} Sign out</button></div></div>${params.profileEditing ? `<form id="profileForm" class="profile-form">${view}<button class="btn btn-primary" type="submit">Save profile</button></form>` : `<dl class="profile-details">${view}${isStudent() ? `<div class="profile-detail"><dt>Student number</dt><dd>${esc(person.studentNo)}</dd></div><div class="profile-detail"><dt>Program</dt><dd>${esc(person.course)}</dd></div><div class="profile-detail"><dt>Year level and section</dt><dd>${esc(person.year)} · ${esc(person.section)}</dd></div><div class="profile-detail"><dt>Academic adviser</dt><dd>${esc(person.adviser)}</dd></div>` : ''}</dl>`}</section><section class="panel security-panel"><div class="panel-heading"><div><h2>Change demonstration password</h2></div></div><form id="passwordForm"><label>Current password<input type="password" name="oldPassword" required autocomplete="current-password"></label><label>New password<input type="password" name="newPassword" minlength="8" required autocomplete="new-password"></label><label>Confirm new password<input type="password" name="confirmPassword" minlength="8" required autocomplete="new-password"></label><p class="msg" id="passwordMessage">${esc(params.passwordMessage)}</p><button class="btn btn-primary" type="submit">Update password</button></form><div class="notice-box"><b>Demonstration account notice</b><p>Password changes are stored in this browser only and do not provide production-level authentication or account security.</p></div></section></div><section class="panel"><div class="panel-heading"><div><h2>Local workspace data</h2></div></div><p class="fine-print">SINTALA is currently running in local demonstration mode. Academic records, appointment histories, academic support plans, and notifications are stored in this browser.</p><div class="row-actions"><button class="btn btn-small btn-quiet" data-action="export-backup">Export workspace backup</button><button class="btn btn-small btn-quiet" data-action="choose-restore">Restore workspace backup</button><input id="backupImportFile" type="file" accept=".json,application/json" hidden><button class="btn btn-small btn-danger-quiet" data-action="reset-demo">Reset demonstration data</button></div><p class="fine-print">A restored backup replaces the current local workspace after it has been validated. Export a new backup first if you may need to recover the current data.</p></section>`;
+  const localDataPanel = `<section class="panel local-data-panel"><div class="panel-heading"><div><h2>Local workspace data</h2></div></div><p class="fine-print">SINTALA is currently running in local demonstration mode. Academic records, appointment histories, academic support plans, and notifications are stored in this browser.</p><div class="row-actions"><button class="btn btn-small btn-quiet" data-action="export-backup">Export workspace backup</button><button class="btn btn-small btn-quiet" data-action="choose-restore">Restore workspace backup</button><input id="backupImportFile" type="file" accept=".json,application/json" hidden><button class="btn btn-small btn-danger-quiet" data-action="reset-demo">Reset demonstration data</button></div><p class="fine-print">A restored backup replaces the current local workspace after it has been validated. Export a new backup first if you may need to recover the current data.</p></section>`;
+  return `${sectionHead('Profile and settings', 'Manage your personal information and local demonstration account.')}<div class="profile-layout"><div class="bento-col"><section class="panel"><div class="profile-identity"><span class="large-avatar">${initials(fullName(person))}</span><div><h2>${esc(fullName(person))}</h2><p>${isStudent() ? `${esc(person.studentNo)} · ${esc(person.course)}` : 'Faculty · Polytechnic University of the Philippines'}</p></div><span class="account-role">${isStudent() ? 'STUDENT' : 'FACULTY'}</span></div><div class="profile-toolbar"><span class="eyebrow">PERSONAL INFORMATION</span><div class="profile-tools"><button class="btn btn-small btn-quiet" data-action="toggle-profile-edit">${params.profileEditing ? 'Cancel editing' : 'Edit profile'}</button><button class="btn btn-small btn-quiet mobile-only" data-action="logout" type="button">${ic('logout')} Sign out</button></div></div>${params.profileEditing ? `<form id="profileForm" class="profile-form">${view}<button class="btn btn-primary" type="submit">Save profile</button></form>` : `<dl class="profile-details">${view}${isStudent() ? `<div class="profile-detail"><dt>Student number</dt><dd>${esc(person.studentNo)}</dd></div><div class="profile-detail"><dt>Program</dt><dd>${esc(person.course)}</dd></div><div class="profile-detail"><dt>Year level and section</dt><dd>${esc(person.year)} · ${esc(person.section)}</dd></div><div class="profile-detail"><dt>Academic adviser</dt><dd>${esc(person.adviser)}</dd></div>` : ''}</dl>`}</section></div><div class="bento-col"><section class="panel security-panel"><div class="panel-heading"><div><h2>Change demonstration password</h2></div></div><form id="passwordForm"><label>Current password<input type="password" name="oldPassword" required autocomplete="current-password"></label><label>New password<input type="password" name="newPassword" minlength="8" required autocomplete="new-password"></label><label>Confirm new password<input type="password" name="confirmPassword" minlength="8" required autocomplete="new-password"></label><p class="msg" id="passwordMessage">${esc(params.passwordMessage)}</p><button class="btn btn-primary" type="submit">Update password</button></form><div class="notice-box"><b>Demonstration account notice</b><p>Password changes are stored in this browser only and do not provide production-level authentication or account security.</p></div></section>${localDataPanel}</div></div>`;
 }
 function render() {
   pageNav();
@@ -668,9 +636,7 @@ function saveThresholds(form) {
   model.classes.filter(c => c.teacherId === userId).forEach(c => Object.keys(c.grades).forEach(studentId => { before[`${c.id}|${studentId}`] = standingFor(percentFor(c, studentId)); }));
   model.thresholds.failingPercent = failingPercent;
   model.thresholds.atRiskGradePoint = atRiskGradePoint;
-  model.classes.filter(c => c.teacherId === userId).forEach(c => Object.keys(c.grades).forEach(studentId => {
-    checkGradeTransition(c, studentId, before[`${c.id}|${studentId}`], false);
-  }));
+  model.classes.filter(c => c.teacherId === userId).forEach(c => Object.keys(c.grades).forEach(studentId => { checkGradeTransition(c, studentId, before[`${c.id}|${studentId}`], false); }));
   addActivity(`Academic alert thresholds updated (minimum passing percentage ${failingPercent}%, at-risk grade point ${atRiskGradePoint.toFixed(2)})`);
   persist('Academic alert thresholds saved');
   render();
@@ -725,9 +691,7 @@ function saveWeights(form) {
   const total = values.reduce((sum, value) => sum + value, 0);
   if (Math.round(total * 10) / 10 !== 100) throw new Error(`Assessment weights must total exactly 100%. Current total: ${total}%.`);
   values.forEach((value, index) => { classRecord.assessments[index].weight = value; });
-  Object.keys(classRecord.grades).forEach(studentId => {
-    checkGradeTransition(classRecord, studentId, previousStandings[studentId], false);
-  });
+  Object.keys(classRecord.grades).forEach(studentId => { checkGradeTransition(classRecord, studentId, previousStandings[studentId], false); });
   addActivity(`Assessment weights updated for ${classRecord.code}`);
   persist('Assessment weights saved');
   params.assessmentManagerOpen = true;
@@ -783,8 +747,7 @@ function parseCSV(text) {
   for (let i = 0; i < source.length; i++) {
     const char = source[i];
     if (char === '"') {
-      if (quoted && source[i + 1] === '"') { field += '"'; i++; }
-      else quoted = !quoted;
+      if (quoted && source[i + 1] === '"') { field += '"'; i++; } else quoted = !quoted;
     } else if (char === ',' && !quoted) { row.push(field.trim()); field = ''; }
     else if ((char === '\n' || char === '\r') && !quoted) {
       if (char === '\r' && source[i + 1] === '\n') i++;
@@ -829,9 +792,7 @@ function stageImportRows(rows, fileName) {
     const studentId = row.studentId;
     const student = studentId ? studentById(studentId) : null;
     let issue = '';
-    if (!student || !classRecord.grades[studentId]) issue = 'Student is not enrolled in this class';
-    else if (seen.has(studentId)) issue = 'Duplicate student row';
-    else seen.add(studentId);
+    if (!student || !classRecord.grades[studentId]) issue = 'Student is not enrolled in this class'; else if (seen.has(studentId)) issue = 'Duplicate student row'; else seen.add(studentId);
     const grades = Array.isArray(row.grades) ? row.grades : [];
     const supplied = grades.map(value => value === undefined || value === null || value === '' ? undefined : Number(value));
     if (!issue && supplied.some(value => value !== undefined && (!Number.isFinite(value) || value < 0 || value > 100))) issue = 'One or more scores are outside the range of 0 to 100';
@@ -859,11 +820,7 @@ function applyImportRows(rows) {
   let updates = 0;
   rows.forEach(row => {
     const before = standingFor(percentFor(classRecord, row.studentId));
-    row.grades.forEach((score, index) => {
-      if (score === undefined) return;
-      classRecord.grades[row.studentId][index] = score;
-      updates++;
-    });
+    row.grades.forEach((score, index) => { if (score === undefined) return; classRecord.grades[row.studentId][index] = score; updates++; });
     checkGradeTransition(classRecord, row.studentId, before, false);
     syncStudentRecord(classRecord, row.studentId);
   });
@@ -901,11 +858,7 @@ async function readPDF(file) {
       const page = await pdf.getPage(pageNo);
       const content = await page.getTextContent();
       const grouped = new Map();
-      content.items.forEach(item => {
-        const y = Math.round(item.transform[5] / 3) * 3;
-        if (!grouped.has(y)) grouped.set(y, []);
-        grouped.get(y).push({ x: item.transform[4], text: item.str });
-      });
+      content.items.forEach(item => { const y = Math.round(item.transform[5] / 3) * 3; if (!grouped.has(y)) grouped.set(y, []); grouped.get(y).push({ x: item.transform[4], text: item.str }); });
       [...grouped.entries()].sort((a, b) => b[0] - a[0]).forEach(([, items]) => textLines.push(items.sort((a, b) => a.x - b.x).map(x => x.text).join('  ')));
     }
   } finally { await pdf.destroy(); }
@@ -935,18 +888,13 @@ async function importGradeFile(file) {
       const firstSheet = book.SheetNames?.[0];
       if (!firstSheet || !book.Sheets[firstSheet]) throw new Error('The workbook does not contain a readable worksheet.');
       rows = rowsToMatrix(window.XLSX.utils.sheet_to_json(book.Sheets[firstSheet], { header: 1, raw: false, defval: '' }));
-    } else if (ext === 'pdf') rows = await readPDF(file);
-    else throw new Error('Choose a comma-separated values (CSV), tab-separated values (TSV), Excel, or PDF file.');
+    } else if (ext === 'pdf') rows = await readPDF(file); else throw new Error('Choose a comma-separated values (CSV), tab-separated values (TSV), Excel, or PDF file.');
     if (!rows.length) throw new Error('No student rows were found in this file.');
     stageImportRows(rows, file.name);
   } catch (error) { toast(error.message || 'The file could not be imported.', 'error'); }
   finally { const input = document.getElementById('gradeImportFile'); if (input) input.value = ''; }
 }
-function csvEscape(value) {
-  let text = String(value ?? '');
-  if (/^[\s\u0000-\u001f]*[=+\-@]/.test(text)) text = `'${text}`;
-  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
+function csvEscape(value) { let text = String(value ?? ''); if (/^[\s\u0000-\u001f]*[=+\-@]/.test(text)) text = `'${text}`; return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text; }
 function downloadFile(name, content, type) {
   const blob = new Blob([content], { type: type || 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -1011,17 +959,8 @@ function renderSearchResults(query) {
   box.innerHTML = searchHits.length ? searchHits.map((hit, index) => `<button type="button" class="search-result" data-action="search-open" data-index="${index}"><span class="search-result-type">${searchTypeLabels[hit.type]}</span><span class="search-result-main"><b>${esc(hit.title)}</b><small>${esc(hit.hint)}</small></span></button>`).join('') : '<p class="search-empty">No matches in your workspace.</p>';
   box.hidden = false;
 }
-function closeSearchResults() {
-  const box = document.getElementById('searchResults');
-  if (box) { box.hidden = true; box.innerHTML = ''; }
-  searchHits = [];
-}
-function openSearchResult(index) {
-  const hit = searchHits[index];
-  if (!hit) return;
-  closeSearchResults();
-  hit.open();
-}
+function closeSearchResults() { const box = document.getElementById('searchResults'); if (box) { box.hidden = true; box.innerHTML = ''; } searchHits = []; }
+function openSearchResult(index) { const hit = searchHits[index]; if (!hit) return; closeSearchResults(); hit.open(); }
 (function initSearchShortcut() {
   const hint = document.getElementById('searchHint');
   if (hint) { hint.textContent = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K'; hint.hidden = false; }
@@ -1030,10 +969,17 @@ function openSearchResult(index) {
     if (!input) return;
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') { event.preventDefault(); input.focus(); input.select(); return; }
     if (event.target !== input) return;
-    if (event.key === 'Escape') closeSearchResults();
-    else if (event.key === 'Enter' && searchHits.length) { event.preventDefault(); openSearchResult(0); }
+    if (event.key === 'Escape') closeSearchResults(); else if (event.key === 'Enter' && searchHits.length) { event.preventDefault(); openSearchResult(0); }
   });
   document.addEventListener('click', event => { if (!event.target.closest('.search-box')) closeSearchResults(); });
+})();
+(function initMoreMenus() {
+  document.addEventListener('click', event => document.querySelectorAll('.more-menu[open]').forEach(menu => { if (!menu.contains(event.target) || event.target.closest('.menu-item')) menu.removeAttribute('open'); }));
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const menu = document.querySelector('.more-menu[open]');
+    if (menu) { menu.removeAttribute('open'); menu.querySelector('summary').focus(); }
+  });
 })();
 document.addEventListener('click', event => {
   const button = event.target.closest('[data-action]');
@@ -1074,8 +1020,7 @@ document.addEventListener('change', event => {
   else if (target.id === 'gradeFilter') { params.gradeFilter = target.value; render(); }
   else if (target.id === 'gradeSort') { params.gradeSort = target.value; render(); }
   else if (target.dataset.interventionStatus) updateIntervention(target.dataset.interventionStatus, target.value);
-  else if (target.id === 'gradeImportFile' && target.files?.[0]) importGradeFile(target.files[0]);
-  else if (target.id === 'backupImportFile' && target.files?.[0]) restoreBackupFile(target.files[0]);
+  else if (target.id === 'gradeImportFile' && target.files?.[0]) importGradeFile(target.files[0]); else if (target.id === 'backupImportFile' && target.files?.[0]) restoreBackupFile(target.files[0]);
 });
 document.addEventListener('input', event => {
   const target = event.target;
@@ -1110,8 +1055,7 @@ document.addEventListener('keydown', event => {
     if (event.key === 'ArrowDown' || event.key === 'Enter') next += columns;
     if (event.key === 'ArrowLeft') next--;
     if (event.key === 'ArrowRight') next++;
-    if (next >= 0 && next < cells.length) { event.preventDefault(); cells[next].focus(); cells[next].select(); }
-    else if (rows && next === index) event.preventDefault();
+    if (next >= 0 && next < cells.length) { event.preventDefault(); cells[next].focus(); cells[next].select(); } else if (rows && next === index) event.preventDefault();
   }
 });
 document.addEventListener('paste', event => {
@@ -1174,9 +1118,7 @@ document.addEventListener('submit', event => {
     else if (form.id === 'interventionForm') createIntervention(form);
     else if (form.id === 'addAssessmentForm') addAssessment(form);
     else if (form.id === 'weightsForm') saveWeights(form);
-    else if (form.id === 'thresholdForm') saveThresholds(form);
-    else if (form.id === 'profileForm') saveProfile(form);
-    else if (form.id === 'passwordForm') updatePassword(form);
+    else if (form.id === 'thresholdForm') saveThresholds(form); else if (form.id === 'profileForm') saveProfile(form); else if (form.id === 'passwordForm') updatePassword(form);
   } catch (error) { toast(error.message || 'Please review the form and try again.', 'error'); }
 });
 function saveProfile(form) {
