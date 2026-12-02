@@ -22,7 +22,7 @@
       <div class="login-form-side">
         <div class="login-heading"><span class="eyebrow">WELCOME TO SINTALA</span><h2 id="loginTitle">Sign in to your workspace</h2><p>Use a demonstration account to explore the student or faculty workspace.</p></div>
         <form id="loginForm" novalidate>
-          <div class="field"><label for="role">Workspace</label><select id="role" name="role"><option value="student">Student</option><option value="teacher">Faculty</option></select></div>
+          <fieldset class="field role-field"><legend>Workspace</legend><div class="segmented"><label class="segment"><input type="radio" name="role" value="student" checked><span>Student</span></label><label class="segment"><input type="radio" name="role" value="teacher"><span>Faculty</span></label></div></fieldset>
           <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" value="student" required></div>
           <div class="field"><label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" id="togglePassword" class="btn btn-small btn-ghost" aria-label="Show password">Show</button></div></div>
           <p class="msg" id="loginMessage" role="alert"></p>
