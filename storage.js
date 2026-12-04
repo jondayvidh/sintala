@@ -97,8 +97,22 @@ function validateModel(input) {
   if (candidate.settings.classId && !classIds.has(candidate.settings.classId)) { candidate.settings.classId = candidate.classes[0]?.id || ''; }
   return candidate;
 }
+function migrateIdentity(stored) {
+  if (!stored || typeof stored !== 'object') return stored;
+  const seed = (window.SintalaData.model.students || []);
+  const update = person => {
+    if (!person || typeof person !== 'object') return;
+    const base = seed.find(item => item.id === person.id);
+    if (!base) return;
+    if (/^\d{4}-\d{5}$/.test(String(person.studentNo || '').trim()) && base.studentNo.startsWith(String(person.studentNo).trim())) person.studentNo = base.studentNo;
+    if (/@example\.com$/i.test(String(person.email || '').trim()) && base.email) person.email = base.email;
+  };
+  if (Array.isArray(stored.students)) stored.students.forEach(update);
+  if (stored.profiles) update(stored.profiles.student);
+  return stored;
+}
 function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) return validateModel(JSON.parse(raw)); } catch (error) { console.warn('SINTALA local storage could not be loaded; using the fictional demo seed data.', error); }
+  try { const raw = localStorage.getItem(KEY); if (raw) return validateModel(migrateIdentity(JSON.parse(raw))); } catch (error) { console.warn('SINTALA local storage could not be loaded; using the fictional demo seed data.', error); }
   return validateModel(window.SintalaData.model);
 }
 let model = load();
