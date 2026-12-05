@@ -574,6 +574,25 @@ body { background: var(--canvas); }
 .more-menu > summary:hover { background: var(--state-hover); }
 .more-menu > summary:active, .more-menu[open] > summary { background: var(--state-selected); color: var(--brand); }
 .more-menu-panel { position: absolute; z-index: var(--z-dropdown); top: calc(100% + 6px); right: 0; min-width: 224px; padding: 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-md); }
+/* Shared dropdown system: native selects, search results and action menus share one trigger, surface, motion and state language. */
+select { appearance: none; -webkit-appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355372f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 14px; cursor: pointer; text-overflow: ellipsis; }
+select:focus { background-color: var(--surface); }
+select:disabled { background-color: var(--disabled-bg); color: var(--disabled); cursor: not-allowed; }
+select option { color: var(--ink); }
+.intervention-actions select { padding-right: 28px; background-position: right 8px center; background-size: 12px; }
+.search-results, .more-menu-panel { max-width: min(360px, calc(100vw - 24px)); transform-origin: top right; animation: dropdown-in var(--t-base) var(--ease); }
+.search-results { max-width: none; transform-origin: top center; }
+.more-menu-panel { overflow-y: auto; max-height: min(360px, calc(100vh - 24px)); overscroll-behavior: contain; }
+.more-menu-panel.drop-up { top: auto; bottom: calc(100% + 6px); transform-origin: bottom right; }
+.more-menu-panel.align-left { right: auto; left: 0; transform-origin: top left; }
+.more-menu-panel.drop-up.align-left { transform-origin: bottom left; }
+.more-menu.is-closing > .more-menu-panel { animation: dropdown-out 120ms var(--ease) forwards; pointer-events: none; }
+.menu-item:focus-visible, .search-result.is-active { background: var(--state-hover); outline: 2px solid var(--focus); outline-offset: -2px; }
+.search-result.is-active { outline: 0; }
+.more-menu > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@keyframes dropdown-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes dropdown-out { to { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .search-results, .more-menu-panel, .more-menu.is-closing > .more-menu-panel { animation: none; } }
 .menu-item { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font-size: var(--text-sm); font-weight: 600; text-align: left; transition: background-color var(--t-fast) var(--ease); }
 .menu-item:hover { background: var(--state-hover); }
 .menu-item:active { background: var(--state-pressed); }
