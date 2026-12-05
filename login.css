@@ -7,7 +7,7 @@
 .brand-light .brand-copy strong { letter-spacing: 0.16em; }
 .brand-light .brand-copy small { color: var(--on-brand-muted); font-size: var(--text-2xs); }
 .login-message { position: relative; z-index: 1; max-width: 390px; margin: auto 0; padding: 32px 0; }
-.login-message .overline { display: inline-block; color: var(--gold); font-size: var(--text-2xs); font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; }
+.login-message .overline { display: inline-block; color: var(--gold); font-size: var(--text-2xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .login-message h1 { margin: 14px 0 14px; color: #ffffff; font-size: clamp(32px, 4.2vw, 44px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
 .login-message h1 em { color: var(--gold); font-style: normal; }
 .login-message p { max-width: 40ch; color: var(--on-brand-soft); font-size: var(--text-sm); line-height: 1.7; }
@@ -18,7 +18,7 @@
 .login-heading h2 { margin: 6px 0; color: var(--ink); font-size: 25px; font-weight: 800; letter-spacing: -0.03em; }
 .login-heading p { margin: 0; color: var(--ink-secondary); font-size: var(--text-sm); line-height: 1.55; }
 .login-form-side form { width: 100%; max-width: 400px; }
-.login-form-side label { color: var(--ink); font-size: var(--text-xs); font-weight: 700; margin-bottom: 6px; }
+.login-form-side label { color: var(--ink); font-size: var(--text-xs); font-weight: 600; margin-bottom: 6px; }
 .login-form-side input, .login-form-side select { width: 100%; min-height: 44px; font-size: var(--text-sm); }
 .password-field { position: relative; display: flex; align-items: center; }
 .password-field input { padding-right: 84px; }
@@ -55,7 +55,7 @@
 .login-card { border-color: var(--line-strong); box-shadow: var(--shadow-md); }
 .login-form-side { background: linear-gradient(180deg, var(--surface) 0%, var(--surface-subtle) 100%); }
 .role-field, .birthday-field { min-width: 0; margin-inline: 0; padding: 0; border: 0; }
-.role-field legend, .birthday-field legend { display: block; padding: 0; margin-bottom: 6px; color: var(--ink); font-size: var(--text-xs); font-weight: 700; }
+.role-field legend, .birthday-field legend { display: block; padding: 0; margin-bottom: 6px; color: var(--ink); font-size: var(--text-xs); font-weight: 600; }
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--field-border); border-radius: var(--radius-sm); background: var(--surface-subtle); transition: border-color var(--t-fast) var(--ease); }
 .segmented:hover { border-color: var(--field-border-hover); }
 .login-form-side .segment { position: relative; display: block; margin: 0; }
@@ -101,4 +101,17 @@
 }
 @media (max-width: 480px) {
   .login-page { --login-form-h: 762px; }
+}
+
+/* Motion: the form side enters once on load, and the sign-in / recovery views swap with the same short rise. Elements animate whenever they become visible. */
+.login-form-side > :not([hidden]):not(.recovery), .recovery > :not([hidden]) { animation: view-in var(--t-slow) var(--ease) backwards; }
+.login-form-side > #loginForm { animation-delay: var(--stagger); }
+/* The forward arrow nudges on hover to signal direction; pointer devices only. */
+.login-form-side .btn.block > .ic { transition: translate var(--t-fast) var(--ease); }
+@media (hover: hover) {
+  .login-form-side .btn.block:hover:not(:disabled):not([aria-busy="true"]) > .ic { translate: 3px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-form-side > :not([hidden]):not(.recovery), .recovery > :not([hidden]) { animation: none; }
+  .login-form-side .btn.block:hover > .ic { translate: none; }
 }
