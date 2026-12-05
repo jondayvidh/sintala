@@ -17,6 +17,7 @@ const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const inputValueDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
 const indexDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+const optionSelected = Object.getOwnPropertyDescriptor(HTMLOptionElement.prototype, 'selected');
 const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const instances = new WeakMap();
 let uid = 0;
@@ -32,8 +33,26 @@ const fmtDisplay = d => d.toLocaleDateString('en-PH', { month: 'long', day: 'num
 const toMinutes = v => { const m = /^([01]\d|2[0-3]):([0-5]\d)/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; };
 const fmtTime = minutes => `${Math.floor(minutes / 60) % 12 || 12}:${pad(minutes % 60)} ${minutes < 720 ? 'AM' : 'PM'}`;
 
+// A copy of an enhanced control (cloneNode, outerHTML) keeps the old wrapper and trigger but none of their behaviour, so the stale chrome is dropped and the copy is enhanced afresh.
+function discardCopiedChrome(control) {
+  delete control.dataset.ddReady;
+  const wrap = control.parentElement;
+  if (wrap && wrap.classList.contains('dd')) { wrap.querySelectorAll(':scope > .dd-trigger').forEach(node => node.remove()); wrap.replaceWith(control); }
+}
+
+// An option that is still selected after it became unavailable (disabled or hidden) is not a usable choice: fall back to the placeholder, else the nearest option that can still be chosen.
+const unavailable = option => option.disabled || option.hidden || !!(option.parentElement && option.parentElement.tagName === 'OPTGROUP' && option.parentElement.disabled);
+function reconcile(select) {
+  const current = select.options[select.selectedIndex];
+  if (!current || current.value === '' || !unavailable(current)) return;
+  const usable = [...select.options].filter(option => !unavailable(option));
+  const next = usable.find(option => option.value === '') || usable.find(option => option.index > current.index) || usable[usable.length - 1];
+  if (next) indexDescriptor.set.call(select, next.index);
+}
+
 function enhance(control) {
-  if (control.dataset.ddReady || control.hasAttribute('data-native')) return;
+  if (instances.has(control) || control.hasAttribute('data-native')) return;
+  if (control.dataset.ddReady) discardCopiedChrome(control);
   let kind;
   if (control.tagName === 'SELECT') { if (control.multiple || control.size > 1) return; kind = 'select'; }
   else if (control.tagName === 'INPUT' && (control.type === 'date' || control.type === 'time')) kind = control.type;
@@ -72,12 +91,14 @@ function enhance(control) {
   const mirror = (name, value) => { if (value === null || value === undefined || value === false) trigger.removeAttribute(name); else trigger.setAttribute(name, value === true ? 'true' : value); };
   inst.sync = function sync() {
     let text, placeholder;
+    if (kind === 'select') reconcile(select);
     if (kind === 'select') { const option = select.options[select.selectedIndex]; text = option ? (option.label || option.textContent) : ''; placeholder = !option || option.value === ''; }
     else if (kind === 'date') { const date = parseISO(select.value); text = date ? fmtDisplay(date) : 'Select a date'; placeholder = !date; }
     else { const minutes = toMinutes(select.value); text = minutes === null ? 'Select a time' : fmtTime(minutes); placeholder = minutes === null; }
-    valueEl.textContent = text;
+    if (valueEl.textContent !== text) valueEl.textContent = text;
     trigger.classList.toggle('is-placeholder', placeholder);
-    trigger.disabled = select.disabled;
+    trigger.disabled = select.matches(':disabled');
+    wrap.hidden = select.hidden;
     inst.labelText = computeLabel();
     // A button does not expose its text as a value, so the date trigger folds the chosen date into its name.
     mirror('aria-label', kind === 'date' ? `${inst.labelText || 'Date'}, ${text}` : (inst.labelText || null));
@@ -85,23 +106,27 @@ function enhance(control) {
     mirror('aria-required', select.required);
     mirror('aria-describedby', select.getAttribute('aria-describedby'));
   };
+  // Every pathway (user choice, programmatic change, mutation, reset) ends here: refresh the trigger, then bring an open menu in line with the control.
+  inst.refresh = function refresh() { inst.sync(); if (open && open.inst === inst) syncOpen(); };
   if (kind === 'select') {
-    // Keep the custom trigger in step with programmatic changes such as select.value = '...'.
-    Object.defineProperty(select, 'value', { configurable: true, get() { return valueDescriptor.get.call(this); }, set(next) { valueDescriptor.set.call(this, next); inst.sync(); } });
-    Object.defineProperty(select, 'selectedIndex', { configurable: true, get() { return indexDescriptor.get.call(this); }, set(next) { indexDescriptor.set.call(this, next); inst.sync(); } });
+    // Keep the custom trigger in step with programmatic changes such as select.value = '...', select.selectedIndex = n and option.selected = true.
+    Object.defineProperty(select, 'value', { configurable: true, get() { return valueDescriptor.get.call(this); }, set(next) { valueDescriptor.set.call(this, next); inst.refresh(); } });
+    Object.defineProperty(select, 'selectedIndex', { configurable: true, get() { return indexDescriptor.get.call(this); }, set(next) { indexDescriptor.set.call(this, next); inst.refresh(); } });
+    inst.bindOptions = () => { for (const option of select.options) if (!Object.prototype.hasOwnProperty.call(option, 'selected')) Object.defineProperty(option, 'selected', { configurable: true, get() { return optionSelected.get.call(this); }, set(next) { optionSelected.set.call(this, next); inst.refresh(); } }); };
+    inst.bindOptions();
     inst.commit = option => {
       if (option.index === select.selectedIndex) return;
       indexDescriptor.set.call(select, option.index); inst.sync();
       select.dispatchEvent(new Event('input', { bubbles: true })); select.dispatchEvent(new Event('change', { bubbles: true }));
     };
   } else {
-    Object.defineProperty(select, 'value', { configurable: true, get() { return inputValueDescriptor.get.call(this); }, set(next) { inputValueDescriptor.set.call(this, next); inst.sync(); } });
+    Object.defineProperty(select, 'value', { configurable: true, get() { return inputValueDescriptor.get.call(this); }, set(next) { inputValueDescriptor.set.call(this, next); inst.refresh(); } });
+    ['valueAsDate', 'valueAsNumber'].forEach(name => { const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, name); if (native && native.set) Object.defineProperty(select, name, { configurable: true, get() { return native.get.call(this); }, set(next) { native.set.call(this, next); inst.refresh(); } }); });
     inst.commit = option => commitValue(inst, option.value);
   }
-  select.addEventListener('change', inst.sync);
+  select.addEventListener('change', inst.refresh);
   select.addEventListener('focus', () => trigger.focus());
-  if (select.form) select.form.addEventListener('reset', () => setTimeout(inst.sync, 0));
-  new MutationObserver(() => { inst.sync(); if (open && open.inst === inst && open.kind === 'list') buildItems(); }).observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'aria-invalid', 'aria-label', 'aria-describedby', 'required', 'label', 'hidden', 'min', 'max', 'step', 'value'] });
+  new MutationObserver(() => { if (inst.bindOptions) inst.bindOptions(); inst.refresh(); }).observe(select, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'aria-invalid', 'aria-label', 'aria-describedby', 'required', 'label', 'hidden', 'min', 'max', 'step', 'value', 'selected'] });
   inst.sync();
 
   trigger.addEventListener('click', () => { if (open && open.inst === inst) closeMenu(false); else openMenu(inst); });
@@ -136,9 +161,14 @@ function optionRows(inst) {
   return options.filter(option => !option.hidden).map(option => ({ option, el: null }));
 }
 
+const listSignature = rows => rows.map(row => [row.option.value, row.option.label || row.option.textContent, row.option.selected ? 1 : 0, row.option.disabled || (row.option.parentElement && row.option.parentElement.disabled) ? 1 : 0].join('\u0001')).join('\u0002');
+
 function buildItems() {
   if (!open) return;
   const { inst, menu } = open;
+  const previous = open.rows[open.active];
+  const previousValue = previous ? previous.option.value : null;
+  const scrollTop = menu.scrollTop;
   const rows = optionRows(inst);
   menu.textContent = '';
   rows.forEach((row, index) => {
@@ -156,9 +186,32 @@ function buildItems() {
     row.el = el;
   });
   open.rows = rows;
-  const selected = rows.findIndex(row => row.option.selected && !row.el.hasAttribute('aria-disabled'));
+  open.sig = listSignature(rows);
+  const usable = row => !row.el.hasAttribute('aria-disabled');
+  const kept = previous ? rows.findIndex(row => row.option.value === previousValue && usable(row)) : -1;
+  const selected = rows.findIndex(row => row.option.selected && usable(row));
   position();
-  setActive(selected >= 0 ? selected : rows.findIndex(row => !row.el.hasAttribute('aria-disabled')), true);
+  menu.scrollTop = scrollTop;
+  setActive(kept >= 0 ? kept : selected >= 0 ? selected : rows.findIndex(usable), true);
+}
+
+// The control behind an open menu changed (options, selection, limits, label, disabled or hidden state): update the menu in place, or close it if there is nothing left to choose.
+function syncOpen() {
+  if (!open) return;
+  const { inst, menu } = open;
+  if (inst.trigger.disabled || inst.wrap.hidden) { closeMenu(false); return; }
+  if (open.kind === 'cal') {
+    const input = inst.select, sig = [input.value, input.min, input.max, input.required].join('|');
+    menu.setAttribute('aria-label', `Choose ${inst.labelText ? inst.labelText.toLowerCase() : 'date'}`);
+    if (sig === open.sig) return;
+    open.sig = sig;
+    renderCalendar(menu.querySelector('.dd-cal-body').contains(document.activeElement));
+    return;
+  }
+  if (inst.labelText) menu.setAttribute('aria-label', inst.labelText); else menu.removeAttribute('aria-label');
+  const rows = optionRows(inst);
+  if (!rows.length) { closeMenu(false); return; }
+  if (listSignature(rows) !== open.sig) buildItems();
 }
 
 function setActive(index, scroll) {
@@ -177,6 +230,7 @@ function enabledIndex(from, step) {
 }
 
 function openMenu(inst) {
+  inst.sync();
   if (inst.trigger.disabled) return;
   if (open) closeMenu(false);
   if (inst.kind === 'date') openCalendar(inst); else openList(inst);
@@ -282,15 +336,13 @@ function openCalendar(inst) {
   menu.setAttribute('role', 'dialog');
   menu.setAttribute('aria-label', `Choose ${inst.labelText ? inst.labelText.toLowerCase() : 'date'}`);
   menu.innerHTML = `<div class="dd-cal-head"><button type="button" class="dd-cal-nav" data-nav="-1">${PREV}</button><button type="button" class="dd-cal-title" data-title></button><button type="button" class="dd-cal-nav" data-nav="1">${NEXT}</button></div><div class="dd-cal-body"></div><div class="dd-cal-foot"><button type="button" class="dd-cal-link" data-clear>Clear</button><button type="button" class="dd-cal-link" data-today>Today</button></div>`;
-  const clear = menu.querySelector('[data-clear]');
-  if (input.required) clear.hidden = true;
   const selected = parseISO(input.value);
   const today = new Date();
   let start = selected || today;
   const min = input.min, max = input.max;
   if (!selected) { const t = isoOf(today); if (min && t < min && parseISO(min)) start = parseISO(min); else if (max && t > max && parseISO(max)) start = parseISO(max); }
   document.body.appendChild(menu);
-  open = { kind: 'cal', inst, menu, fixed: true, cap: 560, cal: { mode: 'days', year: start.getFullYear(), month: start.getMonth(), focus: isoOf(start) } };
+  open = { kind: 'cal', inst, menu, fixed: true, cap: 560, sig: [input.value, input.min, input.max, input.required].join('|'), cal: { mode: 'days', year: start.getFullYear(), month: start.getMonth(), focus: isoOf(start) } };
   inst.trigger.setAttribute('aria-expanded', 'true');
   inst.trigger.classList.add('is-open');
   menu.addEventListener('click', onCalendarClick);
@@ -345,6 +397,7 @@ function renderCalendar(focusBody) {
   }
   body.innerHTML = html;
   prev.disabled = prevOff; next.disabled = nextOff;
+  menu.querySelector('[data-clear]').hidden = !!input.required;
   menu.querySelector('[data-today]').disabled = !!outside(todayIso);
   position();
   if (focusBody) { const target = body.querySelector('[tabindex="0"]') || body.querySelector('button'); if (target) target.focus({ preventScroll: true }); }
@@ -434,10 +487,24 @@ const scan = root => {
   if (root.matches(selector)) enhance(root);
   root.querySelectorAll(selector).forEach(control => enhance(control));
 };
+// A label's text feeds its control's accessible name; text inside the component's own chrome is ignored so the trigger's updates cannot feed back into this observer.
+const labelOf = node => { const element = node.nodeType === 1 ? node : node.parentElement; return element && !element.closest('.dd, .dd-menu') ? element.closest('label') : null; };
 new MutationObserver(records => {
-  records.forEach(record => record.addedNodes.forEach(scan));
+  records.forEach(record => {
+    if (record.type === 'attributes') {
+      // Enabling or disabling a fieldset changes every control inside it.
+      if (record.target.tagName === 'FIELDSET') for (const control of record.target.elements) { const inst = instances.get(control); if (inst) inst.refresh(); }
+      return;
+    }
+    record.addedNodes.forEach(scan);
+    const label = labelOf(record.target);
+    const inst = label && label.control ? instances.get(label.control) : null;
+    if (inst) inst.refresh();
+  });
   if (open && !open.inst.select.isConnected) closeMenu(false);
-}).observe(document.documentElement, { childList: true, subtree: true });
+}).observe(document.documentElement, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+// form.reset() restores the markup defaults after the event, so the triggers are refreshed on the next task.
+document.addEventListener('reset', event => { const form = event.target; if (form && form.elements) setTimeout(() => { for (const control of form.elements) { const inst = instances.get(control); if (inst) inst.refresh(); } }, 0); });
 scan(document.documentElement);
 window.SintalaDropdown = { enhance };
 })();
