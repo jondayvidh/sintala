@@ -90,6 +90,16 @@ function toast(message, kind) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
 }
+// Entrance motion belongs to navigation and first load only. render() strips the class, so state changes (edits, filters) never replay it.
+let viewEnterTimer;
+function playViewEnter() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  app.classList.remove('view-enter');
+  void app.offsetWidth;
+  app.classList.add('view-enter');
+  clearTimeout(viewEnterTimer);
+  viewEnterTimer = setTimeout(() => app.classList.remove('view-enter'), 700);
+}
 function persist(successMessage) { const ok = store.save(); if (successMessage) toast(successMessage, ok ? 'success' : 'warning'); return ok; }
 function addActivity(text) { model.activity.unshift({ id: makeId('ACT'), text, createdAt: new Date().toISOString() }); model.activity = model.activity.slice(0, 60); }
 function makeId(prefix) { return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`; }
@@ -312,6 +322,7 @@ function setPage(page) {
   if (search) search.value = '';
   params.selectedStudentId = null;
   render();
+  playViewEnter();
   document.querySelector('.main').scrollTop = 0;
   const heading = app.querySelector('h1');
   if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus(); }
@@ -497,6 +508,7 @@ function renderProfile() {
   return `${sectionHead('Profile and settings', 'Manage your personal information and local demonstration account.')}<div class="profile-layout"><div class="bento-col"><section class="panel"><div class="profile-identity"><span class="large-avatar">${initials(fullName(person))}</span><div><h2>${esc(fullName(person))}</h2><p>${isStudent() ? `${esc(person.studentNo)} · ${esc(person.course)}` : 'Faculty · Polytechnic University of the Philippines'}</p></div><span class="account-role">${isStudent() ? 'STUDENT' : 'FACULTY'}</span></div><div class="profile-toolbar"><span class="eyebrow">PERSONAL INFORMATION</span><div class="profile-tools"><button class="btn btn-small ${params.profileEditing ? 'btn-ghost' : 'btn-quiet'}" data-action="toggle-profile-edit">${params.profileEditing ? 'Cancel editing' : 'Edit profile'}</button><button class="btn btn-small btn-ghost mobile-only" data-action="logout" type="button">${ic('logout')} Sign out</button></div></div>${params.profileEditing ? `<form id="profileForm" class="profile-form">${view}<button class="btn btn-primary" type="submit">Save profile</button></form>` : `<dl class="profile-details">${view}${isStudent() ? `<div class="profile-detail"><dt>Student number</dt><dd>${esc(person.studentNo)}</dd></div><div class="profile-detail"><dt>Program</dt><dd>${esc(person.course)}</dd></div><div class="profile-detail"><dt>Year level and section</dt><dd>${esc(person.year)} · ${esc(person.section)}</dd></div><div class="profile-detail"><dt>Academic adviser</dt><dd>${esc(person.adviser)}</dd></div>` : ''}</dl>`}</section></div><div class="bento-col"><section class="panel security-panel"><div class="panel-heading"><div><h2>Change demonstration password</h2></div></div><form id="passwordForm"><label>Current password<input type="password" name="oldPassword" required autocomplete="current-password"></label><label>New password<input type="password" name="newPassword" minlength="8" required autocomplete="new-password"></label><label>Confirm new password<input type="password" name="confirmPassword" minlength="8" required autocomplete="new-password"></label><p class="msg" id="passwordMessage">${esc(params.passwordMessage)}</p><button class="btn btn-primary" type="submit">Update password</button></form><div class="notice-box"><b>Demonstration account notice</b><p>Password changes are stored in this browser only and do not provide production-level authentication or account security.</p></div></section>${localDataPanel}</div></div>`;
 }
 function render() {
+  app.classList.remove('view-enter');
   pageNav();
   const pageEntry = (isStudent() ? studentPages : teacherPages).find(entry => entry[0] === params.page);
   document.title = `${pageEntry ? pageEntry[1] : params.page} | SINTALA`;
@@ -1241,4 +1253,5 @@ model.classes.forEach(c => Object.keys(c.grades).forEach(studentId => {
 persist();
 render();
 document.getElementById('appShell').hidden = false;
+playViewEnter();
 })();
