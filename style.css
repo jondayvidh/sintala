@@ -61,7 +61,8 @@ strong, b, .welcome-grade strong, .stat-block strong, .class-metrics strong, .gr
 .field label { display: block; margin-bottom: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
 form label, .select-label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; color: var(--ink-secondary); font-size: var(--text-xs); font-weight: 600; }
 input:not([type="checkbox"]):not([type="file"]), select, textarea { min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid var(--field-border); border-radius: var(--radius-sm); outline: none; background: var(--surface); color: var(--ink); font-size: var(--text-sm); transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
-textarea { min-height: 76px; resize: vertical; line-height: 1.55; }
+/* Textareas: fixed height, no manual resizing, scroll internally (scrollbars are hidden globally). 104px shows four full lines; --textarea-h sets a compact variant. */
+textarea { --textarea-h: 104px; height: var(--textarea-h); min-height: 0; padding-block: 10px; resize: none; overflow-x: hidden; overflow-y: auto; scroll-padding-block: 10px; line-height: 1.55; }
 input:hover:not(:disabled):not([type="checkbox"]):not([type="file"]), select:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: var(--field-border-hover); }
 input:focus, select:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(var(--brand-rgb), 0.16); }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; font-weight: 400; }
@@ -379,7 +380,7 @@ details[open] > summary .disclosure { transform: rotate(180deg); }
 .intervention-actions select { min-height: 34px; padding: 4px 8px; font-size: var(--text-xs); }
 .outcome-editor { margin-top: 8px; }
 .outcome-form { display: flex; align-items: flex-end; gap: 8px; margin-top: 8px; }
-.outcome-form textarea { flex: 1; min-width: 160px; min-height: 46px; }
+.outcome-form textarea { --textarea-h: 64px; flex: 1 1 auto; min-width: 160px; }
 .threshold-form { display: grid; grid-template-columns: minmax(170px, 0.75fr) minmax(180px, 0.75fr) auto; gap: 12px; align-items: end; }
 .threshold-form label { margin: 0; }
 .threshold-form .fine-print { grid-column: 1 / -1; margin: -2px 0 0; }
