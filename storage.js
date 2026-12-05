@@ -130,5 +130,17 @@ function importJSON(parsed) {
   if (!save()) { model = previous; throw new Error('The browser could not save this backup. The current workspace has been preserved.'); }
   return model;
 }
-window.SintalaStore = { get: () => model, save, reset, exportJSON: () => JSON.stringify(model, null, 2), importJSON };
+const listeners = new Set();
+function applyInPlace(target, source) { Object.keys(target).forEach(key => { delete target[key]; }); return Object.assign(target, source); }
+// Loads the saved workspace into the live model object, so every holder of store.get() sees the new data, then tells subscribers.
+function refresh() {
+  let candidate;
+  try { const raw = localStorage.getItem(KEY); if (!raw) return false; candidate = validateModel(migrateIdentity(JSON.parse(raw))); } catch (error) { console.warn('SINTALA ignored a workspace update that could not be read or validated.', error); return false; }
+  applyInPlace(model, candidate);
+  listeners.forEach(listener => { try { listener(model); } catch (error) { console.error(error); } });
+  return true;
+}
+// The only way data can reach an open page from outside its session is another tab or window saving the workspace; the browser reports that here.
+window.addEventListener('storage', event => { if (event.key === KEY) refresh(); });
+window.SintalaStore = { get: () => model, save, reset, exportJSON: () => JSON.stringify(model, null, 2), importJSON, refresh, subscribe: listener => { listeners.add(listener); return () => listeners.delete(listener); } };
 })();
