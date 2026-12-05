@@ -34,8 +34,8 @@
     <main class="main">
       <header class="topbar">
         <div class="search-box">
-          <label class="global-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="globalSearch" type="search" placeholder="Search subjects, records, or announcements..." aria-label="Search your workspace" autocomplete="off" aria-controls="searchResults"><kbd class="search-hint" id="searchHint" hidden></kbd></label>
-          <div class="search-results" id="searchResults" hidden></div>
+          <label class="global-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="globalSearch" type="search" placeholder="Search subjects, records, or announcements..." aria-label="Search your workspace" autocomplete="off" aria-controls="searchResults" aria-expanded="false" aria-autocomplete="list"><kbd class="search-hint" id="searchHint" hidden></kbd></label>
+          <div class="search-results" id="searchResults" role="listbox" aria-label="Search results" hidden></div>
         </div>
         <div class="topbar-tools">
           <button class="bell" type="button" data-action="navigate" data-page="Alerts" aria-label="Open notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="bellCount" hidden>0</i></button>
