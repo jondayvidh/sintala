@@ -228,6 +228,24 @@ function checkSlot(date, time, teacherId, excludeId) {
   });
   if (overlaps) throw new Error('The selected time conflicts with another appointment or pending request. Choose a different time slot.');
 }
+// Subjects a consultation can be about: the classes the student is enrolled in, then every subject on their record.
+function subjectChoices(studentId) {
+  const choices = [];
+  const add = (code, title) => { if (code && !choices.some(choice => choice.value === code)) choices.push({ value: code, label: `${code} · ${title}` }); };
+  model.classes.filter(c => c.grades[studentId]).forEach(c => add(c.code, c.title));
+  (studentById(studentId)?.semesters || []).forEach(semester => semester.subjects.forEach(subject => add(subject.code, subject.title)));
+  if (!choices.length) add(activeClass().code, activeClass().title);
+  return choices;
+}
+const subjectOptions = studentId => subjectChoices(studentId).map(choice => `<option value="${esc(choice.value)}">${esc(choice.label)}</option>`).join('');
+// The Subject dropdown depends on the selected student: rebuild it, keeping the current subject only if it is still offered.
+function syncSubjectOptions(form) {
+  const subject = form && form.elements.course, parent = form && form.elements.otherId;
+  if (!subject || subject.tagName !== 'SELECT' || !parent) return;
+  const previous = subject.value;
+  subject.innerHTML = subjectOptions(isStudent() ? currentStudent().id : parent.value);
+  if ([...subject.options].some(option => option.value === previous)) subject.value = previous;
+}
 function appointmentStatusActions(appointment) {
   const proposal = appointment.proposedSchedule;
   const button = (cls, action, attr, label) => `<button type="button" class="${cls}" data-action="${action}" data-id="${appointment.id}" ${attr}>${label}</button>`;
@@ -457,7 +475,7 @@ function renderAppointments() {
   const appointments = myAppointments().slice().sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
   const personOptions = isStudent() ? '<option value="TCH-0001">Prof. Maria Reyes</option>' : model.students.filter(s => activeClass().grades[s.id]).map(s => `<option value="${s.id}">${esc(fullName(s))} · ${esc(s.studentNo)}</option>`).join('');
   const appointmentRows = appointments.map(appointmentCard).join('') || emptyState('No appointments recorded', 'Request or schedule a consultation to begin an advising record.');
-  return `${sectionHead('Advising appointments', 'Request, schedule, and review advising consultations. Requests, decisions, and consultation records are shared between students and faculty.')}<div class="office-hours-strip"><span class="office-hours-icon">${ic('clock')}</span><div><b>Faculty consultation hours</b><small>${esc(availabilityText())} · 30-minute consultation slots</small></div>${isTeacher() ? '<span class="fine-print">Update these hours under consultation availability.</span>' : '<span class="pill success">Available for requests</span>'}</div><div class="appointment-layout"><section class="panel appointment-create"><div class="panel-heading"><div><h2>${isStudent() ? 'Request an appointment' : 'Schedule a consultation'}</h2></div></div><form id="appointmentForm"><label>${isStudent() ? 'Faculty adviser' : 'Student'}<select name="otherId" required>${personOptions}</select></label><label>Subject<select name="course"><option value="ENG 102">ENG 102 · Technical Writing</option>${myStudentSemesters().flatMap(s => s.subjects).filter(s => s.code !== 'ENG 102').map(s => `<option value="${esc(s.code)}">${esc(s.code)} · ${esc(s.title)}</option>`).join('')}</select></label><div class="form-grid"><label>Date<input name="date" type="date" min="${localDateString()}" required></label><label>Time<input name="time" type="time" min="${model.availability.start}" step="1800" required></label></div><label>Consultation method<select name="mode"><option>On campus</option><option>Online</option></select></label><label>Location or meeting details<input name="location" maxlength="100" placeholder="Room number or online meeting details"></label><label>Reason for consultation<textarea name="reason" rows="3" maxlength="500" required placeholder="Briefly describe the purpose of the consultation"></textarea></label><button class="btn btn-primary" type="submit">Send appointment request</button><p class="fine-print">The other participant will see this request and receive an in-app notification. This demonstration does not send email or text messages.</p></form></section><section class="panel appointments-panel"><div class="panel-heading"><div><h2>Appointment history</h2></div><span class="fine-print">${plural(appointments.length, 'record', 'records')}</span></div><div class="appointment-list">${appointmentRows}</div></section></div>${isTeacher() ? `<section class="panel availability-panel"><div class="panel-heading"><div><h2>Manage consultation availability</h2></div></div><form id="availabilityForm" class="availability-form"><div class="availability-days"><span>Available days</span>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((day, index) => `<label><input type="checkbox" name="day" value="${index}" ${model.availability.days.includes(index) ? 'checked' : ''}>${day.slice(0, 3)}</label>`).join('')}</div><div class="form-grid availability-times"><label>Start time<input type="time" name="start" value="${model.availability.start}" required></label><label>End time<input type="time" name="end" value="${model.availability.end}" required></label></div><button class="btn" type="submit">Save consultation availability</button></form></section>` : ''}`;
+  return `${sectionHead('Advising appointments', 'Request, schedule, and review advising consultations. Requests, decisions, and consultation records are shared between students and faculty.')}<div class="office-hours-strip"><span class="office-hours-icon">${ic('clock')}</span><div><b>Faculty consultation hours</b><small>${esc(availabilityText())} · 30-minute consultation slots</small></div>${isTeacher() ? '<span class="fine-print">Update these hours under consultation availability.</span>' : '<span class="pill success">Available for requests</span>'}</div><div class="appointment-layout"><section class="panel appointment-create"><div class="panel-heading"><div><h2>${isStudent() ? 'Request an appointment' : 'Schedule a consultation'}</h2></div></div><form id="appointmentForm"><label>${isStudent() ? 'Faculty adviser' : 'Student'}<select name="otherId" required>${personOptions}</select></label><label>Subject<select name="course">${subjectOptions(isStudent() ? currentStudent().id : model.students.find(s => activeClass().grades[s.id])?.id)}</select></label><div class="form-grid"><label>Date<input name="date" type="date" min="${localDateString()}" required></label><label>Time<input name="time" type="time" min="${model.availability.start}" step="1800" required></label></div><label>Consultation method<select name="mode"><option>On campus</option><option>Online</option></select></label><label>Location or meeting details<input name="location" maxlength="100" placeholder="Room number or online meeting details"></label><label>Reason for consultation<textarea name="reason" rows="3" maxlength="500" required placeholder="Briefly describe the purpose of the consultation"></textarea></label><button class="btn btn-primary" type="submit">Send appointment request</button><p class="fine-print">The other participant will see this request and receive an in-app notification. This demonstration does not send email or text messages.</p></form></section><section class="panel appointments-panel"><div class="panel-heading"><div><h2>Appointment history</h2></div><span class="fine-print">${plural(appointments.length, 'record', 'records')}</span></div><div class="appointment-list">${appointmentRows}</div></section></div>${isTeacher() ? `<section class="panel availability-panel"><div class="panel-heading"><div><h2>Manage consultation availability</h2></div></div><form id="availabilityForm" class="availability-form"><div class="availability-days"><span>Available days</span>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((day, index) => `<label><input type="checkbox" name="day" value="${index}" ${model.availability.days.includes(index) ? 'checked' : ''}>${day.slice(0, 3)}</label>`).join('')}</div><div class="form-grid availability-times"><label>Start time<input type="time" name="start" value="${model.availability.start}" required></label><label>End time<input type="time" name="end" value="${model.availability.end}" required></label></div><button class="btn" type="submit">Save consultation availability</button></form></section>` : ''}`;
 }
 function renderAdvising() {
   const concerns = model.classes.filter(c => c.teacherId === userId).flatMap(c => classRows(c).filter(row => ['risk', 'failed'].includes(row.standing)).map(row => ({ ...row, course: c.code })));
@@ -1034,7 +1052,7 @@ document.addEventListener('click', event => {
   else if (action === 'back-students') { params.selectedStudentId = null; render(); }
   else if (action === 'appointment-status') updateAppointmentStatus(button.dataset.id, button.dataset.status);
   else if (action === 'reschedule-response') respondToReschedule(button.dataset.id, button.dataset.response);
-  else if (action === 'new-appointment-for') { setPage('Appointments'); const select = document.querySelector('#appointmentForm select[name="otherId"]'); if (select) select.value = button.dataset.id; }
+  else if (action === 'new-appointment-for') { setPage('Appointments'); const select = document.querySelector('#appointmentForm select[name="otherId"]'); if (select && [...select.options].some(option => option.value === button.dataset.id)) { select.value = button.dataset.id; select.dispatchEvent(new Event('change', { bubbles: true })); } }
   else if (action === 'toggle-assessments') { params.assessmentManagerOpen = !params.assessmentManagerOpen; render(); const manager = document.getElementById('assessmentManager'); if (manager) manager.hidden = !params.assessmentManagerOpen; }
   else if (action === 'remove-assessment') removeAssessment(button.dataset.id);
   else if (action === 'choose-import') document.getElementById('gradeImportFile')?.click();
@@ -1053,6 +1071,7 @@ document.addEventListener('change', event => {
   else if (target.id === 'gradeClassSelect' || target.id === 'studentClassSelect') { params.classId = target.value; model.settings.classId = target.value; pendingImport = null; persist(); render(); }
   else if (target.id === 'gradeFilter') { params.gradeFilter = target.value; render(); }
   else if (target.id === 'gradeSort') { params.gradeSort = target.value; render(); }
+  else if (target.name === 'otherId' && target.form && target.form.id === 'appointmentForm') syncSubjectOptions(target.form);
   else if (target.dataset.interventionStatus) updateIntervention(target.dataset.interventionStatus, target.value);
   else if (target.id === 'gradeImportFile' && target.files?.[0]) importGradeFile(target.files[0]); else if (target.id === 'backupImportFile' && target.files?.[0]) restoreBackupFile(target.files[0]);
 });
@@ -1183,6 +1202,37 @@ function updatePassword(form) {
   toast('Demonstration password updated');
   render();
 }
+// Workspace changes saved by another tab or window arrive through the store. The page is redrawn from the updated model, so every dropdown is rebuilt from current data,
+// while choices the user has already made in a form (and the focused field) are kept wherever they are still valid.
+function reconcileParams() {
+  if (!classById(params.classId)) { params.classId = (classById(model.settings.classId) || model.classes[0]).id; pendingImport = null; }
+  if (params.selectedStudentId && !studentById(params.selectedStudentId)) params.selectedStudentId = null;
+}
+const draftKey = control => { const form = control.form; return form && control.name && !['checkbox', 'radio', 'file'].includes(control.type) ? `${[form.id, form.dataset.form, form.dataset.id].filter(Boolean).join(':')}|${control.name}` : ''; };
+const isDraft = control => control.tagName === 'SELECT' ? control.selectedIndex !== Math.max(0, [...control.options].findIndex(option => option.defaultSelected)) : control.value !== control.defaultValue;
+const draftControls = () => app.querySelectorAll('form select, form input, form textarea');
+function captureDrafts() {
+  const drafts = new Map();
+  draftControls().forEach(control => { const key = draftKey(control); if (key && isDraft(control)) drafts.set(key, { value: control.value, focused: control === document.activeElement, start: control.selectionStart, end: control.selectionEnd }); });
+  return drafts;
+}
+function restoreDrafts(drafts) {
+  draftControls().forEach(control => {
+    const draft = drafts.get(draftKey(control));
+    if (!draft || (control.tagName === 'SELECT' && ![...control.options].some(option => option.value === draft.value && !option.disabled))) return;
+    control.value = draft.value;
+    if (control.name === 'otherId') syncSubjectOptions(control.form);
+    if (draft.focused) queueMicrotask(() => { control.focus(); if (typeof draft.start === 'number') { try { control.setSelectionRange(draft.start, draft.end); } catch (_) {} } });
+  });
+}
+store.subscribe(() => {
+  reconcileParams();
+  const drafts = captureDrafts();
+  render();
+  restoreDrafts(drafts);
+  const search = document.getElementById('globalSearch'), results = document.getElementById('searchResults');
+  if (search && results && !results.hidden && search.value.trim()) renderSearchResults(search.value);
+});
 model.classes.forEach(c => Object.keys(c.grades).forEach(studentId => {
   const key = `${studentId}|${c.code}`;
   if (!model.gradeStates[key]) model.gradeStates[key] = standingFor(percentFor(c, studentId));
