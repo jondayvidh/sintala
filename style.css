@@ -705,3 +705,55 @@ p, .stat-block small, .table-sub { text-wrap: pretty; }
 .availability-days label { transition: background-color var(--t-fast) var(--ease); }
 .availability-days label:hover { background: var(--state-hover); }
 .gb-stat small { font-size: inherit; }
+
+/* ==========================================================================
+   Motion system. One vocabulary, built on the existing --t-fast / --t-base / --ease tokens.
+   - Press feedback  : controls scale down slightly while pressed (--t-fast).
+   - Entrances       : opacity + translate only, played on navigation and first load, never on re-render.
+   - Reveals         : accordions and messages fade in; closing is instant so nothing ever waits on motion.
+   Only transform, scale and opacity are animated (clip-path for progress fills), so nothing reflows.
+   ========================================================================== */
+:root { --t-slow: 280ms; --stagger: 40ms; --press-scale: 0.97; }
+@keyframes view-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes reveal-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes msg-in { from { opacity: 0; transform: translateY(-3px); } }
+@keyframes fill-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes sintalaBtnPulse { 50% { opacity: 0.35; } }
+
+/* Press feedback: each rule restates the control's existing transitions and adds scale. */
+.btn { transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), scale var(--t-fast) var(--ease); }
+.nav-item, .logout { transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), scale var(--t-fast) var(--ease); }
+.icon-button { transition: background-color var(--t-fast) var(--ease), scale var(--t-fast) var(--ease); }
+.bell { transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), scale var(--t-fast) var(--ease); }
+.who-btn { transition: scale var(--t-fast) var(--ease); }
+.btn:active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]), .nav-item:active, .logout:active, .icon-button:active:not(:disabled), .bell:active, .who-btn:active { scale: var(--press-scale); }
+
+/* Touch: no double-tap delay, and no grey tap flash where a pressed state is already drawn. */
+a, button, summary, label, select { touch-action: manipulation; }
+.btn, .nav-item, .logout, .bell, .who-btn, .icon-button, .quick-links button, .class-row, .search-result, .tabs .tab, .filter-tabs .tab, .subject-card summary, .more-menu > summary { -webkit-tap-highlight-color: transparent; }
+
+/* Navigation entrance: the page's top-level blocks rise in with a short stagger so the change of view reads as one gesture. */
+.content.view-enter > * { animation: view-in var(--t-slow) var(--ease) backwards; }
+.content.view-enter > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.content.view-enter > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.content.view-enter > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+.content.view-enter > :nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
+.content.view-enter > :nth-child(n + 6) { animation-delay: calc(var(--stagger) * 5); }
+/* Progress fills grow into their value once, after the panel they live in has appeared. */
+.content.view-enter .progress-track > span { animation: fill-in 520ms var(--ease) 240ms backwards; }
+
+/* Accordions: opened content fades down into place. Menus keep their own dropdown animation. */
+details:not(.more-menu)[open] > :not(summary) { animation: reveal-in var(--t-base) var(--ease); }
+
+/* Validation and status messages draw the eye when they appear or change. */
+.msg:not(:empty) { animation: msg-in var(--t-base) var(--ease); }
+
+/* Toast: leaves faster than it arrives. */
+.toast:not(.show) { transition-duration: var(--t-fast); }
+
+@media (prefers-reduced-motion: reduce) {
+  .content.view-enter > *, .content.view-enter .progress-track > span, details:not(.more-menu)[open] > :not(summary), .msg:not(:empty) { animation: none; }
+  .btn:active, .nav-item:active, .logout:active, .icon-button:active, .bell:active, .who-btn:active { scale: none; }
+  /* A loading state must stay visible: swap the spinning ring for a gentle opacity pulse. */
+  .btn[aria-busy="true"]::before { animation: sintalaBtnPulse 1.2s ease-in-out infinite !important; }
+}
