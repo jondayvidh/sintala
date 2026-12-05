@@ -930,6 +930,7 @@ async function restoreBackupFile(file) {
   } catch (error) { toast(error.message || 'The backup could not be restored.', 'error'); } finally { const input = document.getElementById('backupImportFile'); if (input) input.value = ''; }
 }
 let searchHits = [];
+let searchActive = -1;
 const searchTypeLabels = { subject: 'Subject', class: 'Class', student: 'Student', notification: 'Notification', appointment: 'Appointment' };
 function buildSearchIndex() {
   const items = [];
@@ -954,10 +955,19 @@ function renderSearchResults(query) {
   const q = query.trim().toLowerCase();
   if (!q) { closeSearchResults(); return; }
   searchHits = buildSearchIndex().filter(item => item.text.toLowerCase().includes(q)).slice(0, 8);
-  box.innerHTML = searchHits.length ? searchHits.map((hit, index) => `<button type="button" class="search-result" data-action="search-open" data-index="${index}"><span class="search-result-type">${searchTypeLabels[hit.type]}</span><span class="search-result-main"><b>${esc(hit.title)}</b><small>${esc(hit.hint)}</small></span></button>`).join('') : '<p class="search-empty">No matches in your workspace.</p>';
+  box.innerHTML = searchHits.length ? searchHits.map((hit, index) => `<button type="button" class="search-result" id="search-opt-${index}" role="option" aria-selected="false" tabindex="-1" data-action="search-open" data-index="${index}"><span class="search-result-type">${searchTypeLabels[hit.type]}</span><span class="search-result-main"><b>${esc(hit.title)}</b><small>${esc(hit.hint)}</small></span></button>`).join('') : '<p class="search-empty">No matches in your workspace.</p>';
   box.hidden = false;
+  setSearchActive(-1);
+  const input = document.getElementById('globalSearch'); if (input) input.setAttribute('aria-expanded', 'true');
 }
-function closeSearchResults() { const box = document.getElementById('searchResults'); if (box) { box.hidden = true; box.innerHTML = ''; } searchHits = []; }
+function setSearchActive(index) {
+  const box = document.getElementById('searchResults'), input = document.getElementById('globalSearch');
+  searchActive = index;
+  if (!box) return;
+  box.querySelectorAll('.search-result').forEach((el, i) => { el.classList.toggle('is-active', i === index); el.setAttribute('aria-selected', String(i === index)); if (i === index) el.scrollIntoView({ block: 'nearest' }); });
+  if (input) { if (index >= 0) input.setAttribute('aria-activedescendant', `search-opt-${index}`); else input.removeAttribute('aria-activedescendant'); }
+}
+function closeSearchResults() { const box = document.getElementById('searchResults'); if (box) { box.hidden = true; box.innerHTML = ''; } searchHits = []; searchActive = -1; const input = document.getElementById('globalSearch'); if (input) { input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); } }
 function openSearchResult(index) { const hit = searchHits[index]; if (!hit) return; closeSearchResults(); hit.open(); }
 (function initSearchShortcut() {
   const hint = document.getElementById('searchHint');
@@ -967,16 +977,42 @@ function openSearchResult(index) { const hit = searchHits[index]; if (!hit) retu
     if (!input) return;
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') { event.preventDefault(); input.focus(); input.select(); return; }
     if (event.target !== input) return;
-    if (event.key === 'Escape') closeSearchResults(); else if (event.key === 'Enter' && searchHits.length) { event.preventDefault(); openSearchResult(0); }
+    if (event.key === 'Escape') closeSearchResults();
+    else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && searchHits.length) { event.preventDefault(); const n = searchHits.length; setSearchActive(event.key === 'ArrowDown' ? (searchActive + 1) % n : (searchActive <= 0 ? n - 1 : searchActive - 1)); }
+    else if (event.key === 'Enter' && searchHits.length) { event.preventDefault(); openSearchResult(searchActive >= 0 ? searchActive : 0); }
   });
   document.addEventListener('click', event => { if (!event.target.closest('.search-box')) closeSearchResults(); });
 })();
 (function initMoreMenus() {
-  document.addEventListener('click', event => document.querySelectorAll('.more-menu[open]').forEach(menu => { if (!menu.contains(event.target) || event.target.closest('.menu-item')) menu.removeAttribute('open'); }));
+  const closeMenu = (menu, restoreFocus) => {
+    if (!menu.hasAttribute('open') || menu.classList.contains('is-closing')) return;
+    const done = () => { menu.classList.remove('is-closing'); menu.removeAttribute('open'); };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else { menu.classList.add('is-closing'); setTimeout(done, 120); }
+    if (restoreFocus) menu.querySelector('summary').focus();
+  };
+  const place = menu => {
+    const panel = menu.querySelector('.more-menu-panel'); if (!panel) return;
+    panel.classList.remove('drop-up', 'align-left');
+    const trigger = menu.getBoundingClientRect(), box = panel.getBoundingClientRect(), vh = window.innerHeight;
+    if (box.bottom > vh - 8 && trigger.top - 6 > box.height) panel.classList.add('drop-up');
+    if (box.left < 8) panel.classList.add('align-left');
+  };
+  document.addEventListener('toggle', event => { const menu = event.target; if (menu.classList && menu.classList.contains('more-menu') && menu.open) place(menu); }, true);
+  document.addEventListener('click', event => {
+    const summary = event.target.closest('.more-menu > summary');
+    if (summary && summary.parentElement.hasAttribute('open')) { event.preventDefault(); closeMenu(summary.parentElement); }
+    document.querySelectorAll('.more-menu[open]').forEach(menu => { if (!menu.contains(event.target) || event.target.closest('.menu-item')) closeMenu(menu); });
+  });
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    const menu = document.querySelector('.more-menu[open]');
-    if (menu) { menu.removeAttribute('open'); menu.querySelector('summary').focus(); }
+    if (event.key === 'Escape') { const open = document.querySelector('.more-menu[open]'); if (open) closeMenu(open, true); return; }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const menu = event.target.closest && event.target.closest('.more-menu');
+    if (!menu) return;
+    if (event.target.matches('summary') && !menu.open) { if (event.key !== 'ArrowDown') return; event.preventDefault(); menu.setAttribute('open', ''); place(menu); const first = menu.querySelector('.menu-item'); if (first) first.focus(); return; }
+    const items = [...menu.querySelectorAll('.menu-item')]; if (!items.length) return;
+    event.preventDefault();
+    const at = items.indexOf(document.activeElement);
+    items[event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : event.key === 'ArrowDown' ? (at + 1) % items.length : (at <= 0 ? items.length - 1 : at - 1)].focus();
   });
 })();
 document.addEventListener('click', event => {
